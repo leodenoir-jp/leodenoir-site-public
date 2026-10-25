@@ -1,19 +1,21 @@
 import { Children, type ReactNode, useState } from "react";
 
 const copy = {
-  ja: { more: "See more", close: "閉じる", title: "予約枠一覧" },
-  en: { more: "See more", close: "Close", title: "Schedule" },
-  "zh-Hant": { more: "See more", close: "關閉", title: "預約時段" }
+  ja: { more: "See more", close: "閉じる", title: "予約枠一覧", booked: "予約済" },
+  en: { more: "See more", close: "Close", title: "Schedule", booked: "Booked" },
+  "zh-Hant": { more: "See more", close: "關閉", title: "預約時段", booked: "已預約" }
 } as const;
 
 export function CalendarDayEntries({
   children,
   language = "ja",
-  visibleCount = 2
+  visibleCount = 2,
+  bookedCount = 0
 }: {
   children: ReactNode;
   language?: keyof typeof copy;
   visibleCount?: number;
+  bookedCount?: number;
 }) {
   const [expanded, setExpanded] = useState(false);
   const entries = Children.toArray(children);
@@ -22,6 +24,7 @@ export function CalendarDayEntries({
 
   return (
     <div className="calendar-day-entries">
+      {bookedCount > 0 ? <span className="calendar-booked-count">{copy[language].booked} {bookedCount}{language === "ja" ? "件" : ""}</span> : null}
       {visibleEntries}
       {hasOverflow ? (
         <button

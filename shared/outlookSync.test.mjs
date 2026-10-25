@@ -13,16 +13,22 @@ test("normalized snapshots preserve adjacent multi-day bookings", () => {
   assert.deepEqual(validateSnapshot({ ...input, ...normalized }, now), normalized);
   assert.equal(normalized.blocks.length, 2);
 });
-test("merge duplicates and overlaps while keeping adjacent bookings separate", () => {
+test("preserve one distinct calendar entry per adjacent Outlook booking", () => {
   const blocks = [
-    { start: "2026-09-28T12:00:00+09:00", end: "2026-09-28T12:50:00+09:00" },
-    { start: "2026-09-28T12:30:00+09:00", end: "2026-09-28T13:00:00+09:00" },
-    { start: "2026-09-28T13:00:00+09:00", end: "2026-09-28T13:25:00+09:00" }
+    { start: "2026-09-28T13:30:00+09:00", end: "2026-09-28T14:30:00+09:00" },
+    { start: "2026-09-28T14:30:00+09:00", end: "2026-09-28T15:00:00+09:00" },
+    { start: "2026-09-28T15:00:00+09:00", end: "2026-09-28T16:00:00+09:00" }
   ];
   assert.deepEqual(validateSnapshot(snapshot(blocks), now).blocks, [
-    { start: "2026-09-28T03:00:00.000Z", end: "2026-09-28T04:00:00.000Z" },
-    { start: "2026-09-28T04:00:00.000Z", end: "2026-09-28T04:25:00.000Z" }
+    { start: "2026-09-28T04:30:00.000Z", end: "2026-09-28T05:30:00.000Z" },
+    { start: "2026-09-28T05:30:00.000Z", end: "2026-09-28T06:00:00.000Z" },
+    { start: "2026-09-28T06:00:00.000Z", end: "2026-09-28T07:00:00.000Z" }
   ]);
+});
+test("stop instead of hiding duplicate or overlapping Outlook bookings", () => {
+  const booking = { start: "2026-09-28T12:00:00+09:00", end: "2026-09-28T13:00:00+09:00" };
+  assert.throws(() => validateSnapshot(snapshot([booking, booking]), now), /Overlapping Outlook events/);
+  assert.throws(() => validateSnapshot(snapshot([booking, { start: "2026-09-28T12:30:00+09:00", end: "2026-09-28T13:30:00+09:00" }]), now), /Overlapping Outlook events/);
 });
 test("reject incomplete, wrong-category, wrong-status and stale snapshots", () => {
   for (const patch of [{ complete: false }, { category: "Other" }, { showAs: "free" }, { fetchedAt: "2026-09-20T00:00:00Z" }]) {

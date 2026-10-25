@@ -22,15 +22,15 @@ export function validateSnapshot(input, now = Date.now()) {
     if (b <= a || b - a > 93 * day || b <= start || a >= end) throw new Error("Invalid busy interval");
     return [Math.max(a, start), Math.min(b, end)];
   }).sort((a, b) => a[0] - b[0]);
-  const merged = [];
+  const distinct = [];
   for (const range of ranges) {
-    const last = merged[merged.length - 1];
-    if (last && range[0] < last[1]) last[1] = Math.max(last[1], range[1]);
-    else merged.push([...range]);
+    const last = distinct[distinct.length - 1];
+    if (last && range[0] < last[1]) throw new Error("Overlapping Outlook events require review");
+    distinct.push(range);
   }
   return {
     windowStart: new Date(start).toISOString(), windowEnd: new Date(end).toISOString(),
     fetchedAt: new Date(fetched).toISOString(),
-    blocks: merged.map(([a, b]) => ({ start: new Date(a).toISOString(), end: new Date(b).toISOString() }))
+    blocks: distinct.map(([a, b]) => ({ start: new Date(a).toISOString(), end: new Date(b).toISOString() }))
   };
 }

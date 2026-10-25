@@ -3706,11 +3706,12 @@ function BookingCalendar({
       <div className="calendar-grid">
         {cells.map((date, index) => {
           const dateKey = date ? toDateKey(date) : `blank-${index}`;
+          const dayBusy = date ? getBusySlotsForDate(busySlots, dateKey) : [];
           const dayBookings = date ? bookings
             .filter((booking) => toDateKey(new Date(booking.requestedSlot)) === dateKey)
             .sort((a, b) => new Date(a.requestedSlot).getTime() - new Date(b.requestedSlot).getTime()) : [];
           const dayEntries = date ? [
-            ...getBusySlotsForDate(busySlots, dateKey).map((range) => ({
+            ...dayBusy.map((range) => ({
               key: `busy-${range.key}`,
               start: range.start,
               isAvailable: false,
@@ -3731,7 +3732,7 @@ function BookingCalendar({
             <div className={date ? "calendar-cell" : "calendar-cell blank"} key={dateKey}>
               {date ? <span className="calendar-date">{date.getDate()}</span> : null}
               {date ? (
-                <CalendarDayEntries language={language}>
+                <CalendarDayEntries language={language} bookedCount={dayBusy.length}>
                   {dayEntries.map((entry) => entry.node)}
                 </CalendarDayEntries>
               ) : null}
@@ -3814,9 +3815,10 @@ function AvailabilityCalendar({
       <div className="calendar-grid">
         {cells.map((date, index) => {
           const dateKey = date ? toDateKey(date) : `blank-${index}`;
+          const dayBusy = date ? getBusySlotsForDate(busySlots, dateKey) : [];
           const daySlots = date ? slots.filter((slot) => toDateKey(new Date(slot.start)) === dateKey) : [];
           const dayEntries = date ? [
-            ...getBusySlotsForDate(busySlots, dateKey).map((range) => ({
+            ...dayBusy.map((range) => ({
               key: `busy-${range.key}`,
               start: range.start,
               isAvailable: false,
@@ -3847,7 +3849,7 @@ function AvailabilityCalendar({
           return (
             <div className={date ? "calendar-cell" : "calendar-cell blank"} key={dateKey}>
               {date ? <span className="calendar-date">{date.getDate()}</span> : null}
-              {date ? <CalendarDayEntries language={language}>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries> : null}
+          {date ? <CalendarDayEntries language={language} bookedCount={dayBusy.length}>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries> : null}
             </div>
           );
         })}

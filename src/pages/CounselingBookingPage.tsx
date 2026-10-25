@@ -360,8 +360,9 @@ function CounselingCalendar({
           if (!date) return <div className="calendar-cell blank" key={`blank-${index}`} />;
           const key = toLocalDateKey(date);
           const daySlots = slots.filter((slot) => toJstDateKey(slot.start) === key);
+          const dayBusy = getBusySlotsForDate(busySlots, key);
           const dayEntries = [
-            ...getBusySlotsForDate(busySlots, key).map((range) => ({
+            ...dayBusy.map((range) => ({
               key: `busy-${range.key}`,
               start: range.start,
               isAvailable: false,
@@ -386,7 +387,7 @@ function CounselingCalendar({
           return (
             <div className="calendar-cell" key={key}>
               <span className="calendar-date">{date.getDate()}</span>
-              <CalendarDayEntries>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries>
+              <CalendarDayEntries bookedCount={dayBusy.length}>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries>
             </div>
           );
         })}

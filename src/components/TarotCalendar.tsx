@@ -26,14 +26,15 @@ export function TarotCalendar({ slots, busy, selected, onSelect, deleting = fals
       {Array.from({ length: days }, (_, i) => {
         const key = `${month}-${String(i + 1).padStart(2, "0")}`;
         const dayStart = Date.parse(`${key}T00:00:00+09:00`);
+        const dayBusy = busy.filter(b => Date.parse(b.starts_at) < dayStart + 86400000 && Date.parse(b.ends_at) > dayStart);
         return <div className="tarot-day" key={key}><strong>{i + 1}</strong>
-          <CalendarDayEntries>
+          <CalendarDayEntries bookedCount={dayBusy.length}>
             {slots.filter(slot => jstDate(slot.start) === key).map(slot => <button type="button" key={slot.start}
               className={`calendar-booking available ${selected === slot.start ? "selected" : ""} ${slot.bufferBlocked ? "buffer-blocked" : ""}`}
               aria-pressed={!deleting && selected === slot.start}
               aria-label={`${tarotDateTime(slot.start)} ${deleting ? "空き枠を削除" : slot.bufferBlocked ? "移動時間に重複あり" : "予約可能"}`}
               onClick={() => onSelect(slot)}>{time(slot.start)}–{time(slot.end)}{slot.bufferBlocked ? " ※" : ""}</button>)}
-            {busy.filter(b => Date.parse(b.starts_at) < dayStart + 86400000 && Date.parse(b.ends_at) > dayStart).map((b, index) => <span className="calendar-booking busy-slot" key={`${b.starts_at}-${index}`}>{time(b.starts_at)}–{time(b.ends_at)} 予約済</span>)}
+            {dayBusy.map((b, index) => <span className="calendar-booking busy-slot" key={`${b.starts_at}-${index}`}>{time(b.starts_at)}–{time(b.ends_at)} 予約済</span>)}
           </CalendarDayEntries>
         </div>;
       })}

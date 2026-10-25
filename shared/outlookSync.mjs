@@ -25,7 +25,7 @@ export function validateSnapshot(input, now = Date.now()) {
   const merged = [];
   for (const range of ranges) {
     const last = merged[merged.length - 1];
-    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
+    if (last && range[0] < last[1]) last[1] = Math.max(last[1], range[1]);
     else merged.push([...range]);
   }
   return {

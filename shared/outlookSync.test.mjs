@@ -4,21 +4,25 @@ import { validateSnapshot } from "./outlookSync.mjs";
 
 const now = Date.parse("2026-09-27T00:00:00+09:00");
 const snapshot = (blocks = []) => ({ version: 1, complete: true, category: "AT", showAs: "busy", windowStart: "2026-09-27T00:00:00+09:00", windowEnd: "2026-12-26T00:00:00+09:00", fetchedAt: "2026-09-27T00:00:00+09:00", blocks });
-test("normalized snapshots remain valid including multi-day merged ranges", () => {
+test("normalized snapshots preserve adjacent multi-day bookings", () => {
   const input = snapshot([
     { start: "2026-09-28T00:00:00+09:00", end: "2026-09-29T00:00:00+09:00" },
     { start: "2026-09-29T00:00:00+09:00", end: "2026-09-30T00:00:00+09:00" }
   ]);
   const normalized = validateSnapshot(input, now);
   assert.deepEqual(validateSnapshot({ ...input, ...normalized }, now), normalized);
+  assert.equal(normalized.blocks.length, 2);
 });
-test("merge duplicates and overlapping or adjacent ranges without personal data", () => {
+test("merge duplicates and overlaps while keeping adjacent bookings separate", () => {
   const blocks = [
     { start: "2026-09-28T12:00:00+09:00", end: "2026-09-28T12:50:00+09:00" },
     { start: "2026-09-28T12:30:00+09:00", end: "2026-09-28T13:00:00+09:00" },
     { start: "2026-09-28T13:00:00+09:00", end: "2026-09-28T13:25:00+09:00" }
   ];
-  assert.deepEqual(validateSnapshot(snapshot(blocks), now).blocks, [{ start: "2026-09-28T03:00:00.000Z", end: "2026-09-28T04:25:00.000Z" }]);
+  assert.deepEqual(validateSnapshot(snapshot(blocks), now).blocks, [
+    { start: "2026-09-28T03:00:00.000Z", end: "2026-09-28T04:00:00.000Z" },
+    { start: "2026-09-28T04:00:00.000Z", end: "2026-09-28T04:25:00.000Z" }
+  ]);
 });
 test("reject incomplete, wrong-category, wrong-status and stale snapshots", () => {
   for (const patch of [{ complete: false }, { category: "Other" }, { showAs: "free" }, { fetchedAt: "2026-09-20T00:00:00Z" }]) {

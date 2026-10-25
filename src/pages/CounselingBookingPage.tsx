@@ -387,7 +387,7 @@ function CounselingCalendar({
           return (
             <div className="calendar-cell" key={key}>
               <span className="calendar-date">{date.getDate()}</span>
-              <CalendarDayEntries bookedCount={dayBusy.length}>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries>
+              <CalendarDayEntries>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries>
             </div>
           );
         })}

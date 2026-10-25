@@ -28,7 +28,7 @@ export function TarotCalendar({ slots, busy, selected, onSelect, deleting = fals
         const dayStart = Date.parse(`${key}T00:00:00+09:00`);
         const dayBusy = busy.filter(b => Date.parse(b.starts_at) < dayStart + 86400000 && Date.parse(b.ends_at) > dayStart);
         return <div className="tarot-day" key={key}><strong>{i + 1}</strong>
-          <CalendarDayEntries bookedCount={dayBusy.length}>
+          <CalendarDayEntries>
             {slots.filter(slot => jstDate(slot.start) === key).map(slot => <button type="button" key={slot.start}
               className={`calendar-booking available ${selected === slot.start ? "selected" : ""} ${slot.bufferBlocked ? "buffer-blocked" : ""}`}
               aria-pressed={!deleting && selected === slot.start}

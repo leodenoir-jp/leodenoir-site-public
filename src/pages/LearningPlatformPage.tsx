@@ -3732,7 +3732,7 @@ function BookingCalendar({
             <div className={date ? "calendar-cell" : "calendar-cell blank"} key={dateKey}>
               {date ? <span className="calendar-date">{date.getDate()}</span> : null}
               {date ? (
-                <CalendarDayEntries language={language} bookedCount={dayBusy.length}>
+                <CalendarDayEntries language={language}>
                   {dayEntries.map((entry) => entry.node)}
                 </CalendarDayEntries>
               ) : null}
@@ -3849,7 +3849,7 @@ function AvailabilityCalendar({
           return (
             <div className={date ? "calendar-cell" : "calendar-cell blank"} key={dateKey}>
               {date ? <span className="calendar-date">{date.getDate()}</span> : null}
-          {date ? <CalendarDayEntries language={language} bookedCount={dayBusy.length}>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries> : null}
+          {date ? <CalendarDayEntries language={language}>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries> : null}
             </div>
           );
         })}

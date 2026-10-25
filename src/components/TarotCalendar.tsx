@@ -34,7 +34,7 @@ export function TarotCalendar({ slots, busy, selected, onSelect, deleting = fals
               aria-pressed={!deleting && selected === slot.start}
               aria-label={`${tarotDateTime(slot.start)} ${deleting ? "空き枠を削除" : slot.bufferBlocked ? "移動時間に重複あり" : "予約可能"}`}
               onClick={() => onSelect(slot)}>{time(slot.start)}–{time(slot.end)}{slot.bufferBlocked ? " ※" : ""}</button>)}
-            {dayBusy.map((b, index) => <span className="calendar-booking busy-slot" key={`${b.starts_at}-${index}`}>{time(b.starts_at)}–{time(b.ends_at)} 予約済</span>)}
+            {dayBusy.map((b, index) => <span className="calendar-booking busy-slot" key={`${b.starts_at}-${index}`} aria-label={`${time(b.starts_at)}–${time(b.ends_at)} 予約済`}>{time(b.starts_at)}–{time(b.ends_at)}</span>)}
           </CalendarDayEntries>
         </div>;
       })}

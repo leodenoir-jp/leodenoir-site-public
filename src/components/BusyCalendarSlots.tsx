@@ -27,9 +27,10 @@ export function BusyCalendarSlot({ range, language = "ja" }: {
 }) {
   const label = { ja: "予約済", en: "Booked", "zh-Hant": "已預約" }[language];
   const time = (value: number) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(value);
+  const timeRange = `${time(range.start)}-${range.endsAtMidnight ? "24:00" : time(range.end)}`;
   return (
-    <span className="calendar-booking external-busy">
-      {time(range.start)}-{range.endsAtMidnight ? "24:00" : time(range.end)} {label}
+    <span className="calendar-booking external-busy" aria-label={`${timeRange} ${label}`}>
+      {timeRange}
     </span>
   );
 }

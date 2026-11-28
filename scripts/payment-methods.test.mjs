@@ -49,32 +49,32 @@ test("PayPay purchase offers can be billed only in JPY", () => {
   assert.equal(isPaymentCurrencySupported("BankTransfer", "JPY"), true);
 });
 
-test("all Japanese lesson base prices increase by 5 USD and selling prices follow", () => {
-  const previousPrices = {
-    "jp-trial": 12,
-    "jp-free-talk": 25,
-    "jp-daily-conversation": 30,
-    "jp-travel-conversation": 30,
-    "jp-business-negotiation": 35,
-    "jp-business-conversation": 30,
-    "jp-business-writing": 30,
-    "jp-business-presentation": 35,
-    "jp-expat-prep": 35,
-    "jp-intensive-interview": 30,
-    "jp-intensive-presentation": 30,
-    "jp-intensive-exhibition": 30,
-    "jp-study-abroad": 30,
-    "jp-jlpt-n5": 25,
-    "jp-jlpt-n4-n2": 30,
-    "jp-jlpt-n1": 35
+test("Japanese lessons use the requested 38 USD rate with six courses excluded", () => {
+  const expectedPrices = {
+    "jp-trial": 38,
+    "jp-free-talk": 30,
+    "jp-daily-conversation": 38,
+    "jp-travel-conversation": 38,
+    "jp-business-negotiation": 40,
+    "jp-business-conversation": 38,
+    "jp-business-writing": 38,
+    "jp-business-presentation": 40,
+    "jp-expat-prep": 40,
+    "jp-intensive-interview": 38,
+    "jp-intensive-presentation": 38,
+    "jp-intensive-exhibition": 38,
+    "jp-study-abroad": 38,
+    "jp-jlpt-n5": 30,
+    "jp-jlpt-n4-n2": 38,
+    "jp-jlpt-n1": 40
   };
 
-  assert.equal(japaneseLessonMenus.length, Object.keys(previousPrices).length);
+  assert.equal(japaneseLessonMenus.length, Object.keys(expectedPrices).length);
   for (const menu of japaneseLessonMenus) {
     assert.equal(menu.currency, "USD");
-    assert.equal(menu.unitPrice, previousPrices[menu.id] + 5, menu.id);
+    assert.equal(menu.unitPrice, expectedPrices[menu.id], menu.id);
   }
-  assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[0].unitPrice, "PayPay", "USD").finalCustomerPrice, 18);
+  assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[0].unitPrice, "PayPay", "USD").finalCustomerPrice, 40);
   assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[1].unitPrice, "PayPay", "USD").finalCustomerPrice, 32);
   assert.equal(getPaymentPricingBreakdown(40, "PayPay", "USD").finalCustomerPrice, 42);
 });

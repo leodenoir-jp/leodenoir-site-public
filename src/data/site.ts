@@ -33,6 +33,14 @@ export const siteConfig = {
       logoPath: "/images/sns-note.png",
       accountName: "leotimez",
       url: "/external/note"
+    },
+    {
+      label: "Instagram：leo.amazingtalker",
+      media: "Instagram",
+      logoText: "Instagram",
+      logoPath: "/images/sns-instagram.svg",
+      accountName: "leo.amazingtalker",
+      url: "/external/instagram"
     }
   ],
   navItems: [

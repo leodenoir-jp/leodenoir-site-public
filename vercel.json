@@ -24,6 +24,11 @@
       "source": "/external/note",
       "destination": "https://note.com/leotimez555",
       "permanent": false
+    },
+    {
+      "source": "/external/instagram",
+      "destination": "https://www.instagram.com/leo.amazingtalker/",
+      "permanent": false
     }
   ],
   "rewrites": [

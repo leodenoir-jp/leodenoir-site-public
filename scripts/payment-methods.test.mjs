@@ -73,6 +73,9 @@ test("Japanese lessons use the requested 38 USD rate with six courses excluded",
   for (const menu of japaneseLessonMenus) {
     assert.equal(menu.currency, "USD");
     assert.equal(menu.unitPrice, expectedPrices[menu.id], menu.id);
+    if (menu.id !== "jp-trial") {
+      assert.deepEqual(menu.purchaseCounts, [1, 4, 8, 10, 12, 20], menu.id);
+    }
   }
   assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[0].unitPrice, "PayPay", "USD").finalCustomerPrice, 40);
   assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[1].unitPrice, "PayPay", "USD").finalCustomerPrice, 32);

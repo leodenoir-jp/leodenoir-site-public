@@ -260,7 +260,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 30,
     unitMinutes: 50,
     durations: [25, 50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-daily-conversation",
@@ -271,7 +271,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-travel-conversation",
@@ -282,7 +282,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-business-negotiation",
@@ -293,7 +293,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 40,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-business-conversation",
@@ -304,7 +304,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-business-writing",
@@ -315,7 +315,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-business-presentation",
@@ -326,7 +326,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 40,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-expat-prep",
@@ -337,7 +337,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 40,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-intensive-interview",
@@ -348,7 +348,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20],
+    purchaseCounts: [1, 4, 8, 10, 12, 20],
     note: "2週間以内の短期集中は 40 USD / 50min. を目安に個別相談"
   },
   {
@@ -360,7 +360,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20],
+    purchaseCounts: [1, 4, 8, 10, 12, 20],
     note: "2週間以内の短期集中は 40 USD / 50min. を目安に個別相談"
   },
   {
@@ -372,7 +372,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20],
+    purchaseCounts: [1, 4, 8, 10, 12, 20],
     note: "2週間以内の短期集中は 40 USD / 50min. を目安に個別相談"
   },
   {
@@ -384,7 +384,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20],
+    purchaseCounts: [1, 4, 8, 10, 12, 20],
     note: "U20割引あり"
   },
   {
@@ -396,7 +396,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 30,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-jlpt-n4-n2",
@@ -407,7 +407,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 38,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   },
   {
     id: "jp-jlpt-n1",
@@ -418,7 +418,7 @@ export const japaneseLessonMenus: LessonMenu[] = [
     unitPrice: 40,
     unitMinutes: 50,
     durations: [50, 75],
-    purchaseCounts: [1, 10, 20]
+    purchaseCounts: [1, 4, 8, 10, 12, 20]
   }
 ];
 

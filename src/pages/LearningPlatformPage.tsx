@@ -2496,6 +2496,11 @@ function TutorAvailabilityPage({
       const body = await postLearningAdmin<{ offer?: LearningPurchaseOffer }>({ action: "mark-offer-paid", offerId });
       if (body.offer) setPurchaseOffers(purchaseOffers.map((offer) => offer.id === offerId ? body.offer as LearningPurchaseOffer : offer));
       setAdminMessage(body.message || "入金確認を反映しました。");
+      try {
+        await loadLearningAdmin(adminToken);
+      } catch {
+        setAdminMessage(`${body.message || "入金確認を反映しました。"} 生徒別回数の再取得に失敗しました。画面を再読み込みしてください。再付与は不要です。`);
+      }
     } catch (error) {
       setAdminMessage(error instanceof Error ? error.message : "入金確認を反映できませんでした。");
     } finally {

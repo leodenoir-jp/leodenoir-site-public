@@ -1263,69 +1263,49 @@ async function markOfferPaid(body: Record<string, unknown>, req: ApiRequest, res
   const { data, error } = await serviceClient.from("lesson_purchase_offers").select("*,students(id,student_id,email,name)").eq("id", offerId).single();
   if (error) throw error;
   const offer = data as PurchaseOfferRecord;
-  if (offer.status === "paid") return res.status(200).json({ message: "入金確認済みです。", offer });
-  const { data: existingPackage, error: packageFindError } = await serviceClient
-    .from("lesson_packages")
-    .select("id,purchased_lessons,remaining_lessons")
-    .eq("student_id", offer.student_id)
-    .eq("lesson_menu_id", offer.lesson_menu_id)
-    .eq("unit_price", offer.unit_price)
-    .order("purchased_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (packageFindError) throw packageFindError;
-  if (existingPackage) {
-    const { error: updateError } = await serviceClient.from("lesson_packages").update({
-      purchased_lessons: Number(existingPackage.purchased_lessons) + offer.quantity,
-      remaining_lessons: Number(existingPackage.remaining_lessons) + offer.quantity,
-      purchased_at: new Date().toISOString()
-    }).eq("id", existingPackage.id);
-    if (updateError) throw updateError;
-  } else {
-    const { error: insertError } = await serviceClient.from("lesson_packages").insert({
-      student_id: offer.student_id,
-      lesson_kind: offer.lesson_kind,
-      lesson_menu_id: offer.lesson_menu_id,
-      package_label: offer.package_label,
-      currency: offer.currency,
-      unit_price: offer.unit_price,
-      purchased_lessons: offer.quantity,
-      remaining_lessons: offer.quantity,
-      purchased_at: new Date().toISOString()
+  const { data: granted, error: grantError } = await serviceClient.rpc("confirm_lesson_purchase", { p_offer_id: offer.id });
+  if (grantError) throw grantError;
+  const { data: confirmed, error: confirmedError } = await serviceClient.from("lesson_purchase_offers")
+    .select("*,students(id,student_id,email,name)").eq("id", offer.id).single();
+  if (confirmedError) throw confirmedError;
+  if (granted !== true) return res.status(200).json({ message: "入金確認済みです。回数の追加付与は行いません。", offer: confirmed });
+  try {
+    const receiptHtml = offer.receipt_requested ? buildReceiptHtml(offer) : "";
+    const copy = purchaseOfferCopy(offer);
+    const studentText = offer.display_language === "en"
+      ? `Payment has been confirmed for ${offer.package_label}. ${offer.quantity} lesson credits have been added to your account.${offer.receipt_requested ? " Your receipt is attached." : ""}`
+      : offer.display_language === "zh-Hant"
+        ? `已確認 ${offer.package_label} 的付款，${offer.quantity} 堂課已加入您的帳戶。${offer.receipt_requested ? "收據已附於本郵件。" : ""}`
+        : `${offer.package_label}の入金を確認しました。${offer.quantity}回分をアカウントへ反映しました。${offer.receipt_requested ? "領収書を添付しています。" : ""}`;
+    await sendEmail({
+      to: offer.students.email,
+      replyTo: tutorNotificationEmail,
+      subject: offer.display_language === "en" ? "Payment confirmed" : offer.display_language === "zh-Hant" ? "付款確認完成" : "レッスンパッケージの入金を確認しました",
+      text: studentText,
+      html: renderEmailHtml(`<p>${escapeHtml(studentText)}</p>`),
+      attachments: receiptHtml ? [{ filename: `receipt-${offer.offer_id}.html`, content: Buffer.from(receiptHtml, "utf8").toString("base64") }] : undefined
     });
-    if (insertError) throw insertError;
+    await sendEmail({
+      to: tutorNotificationEmail,
+      replyTo: offer.students.email,
+      subject: "購入代金の入金確認が完了しました",
+      text: `購入案内ID: ${offer.offer_id}\n生徒: ${offer.students.name || ""} (${offer.students.email})\nパッケージ: ${offer.package_label}\n回数: ${offer.quantity}回\n合計: ${formatMoney(Number(offer.total_amount), offer.currency)}\n領収書: ${offer.receipt_requested ? "送信済み" : "希望なし"}`,
+      html: renderEmailHtml(`<p>購入案内ID: ${escapeHtml(offer.offer_id)}<br>生徒: ${escapeHtml(offer.students.name || "")} (${escapeHtml(offer.students.email)})<br>パッケージ: ${escapeHtml(offer.package_label)}<br>回数: ${offer.quantity}回<br>合計: ${escapeHtml(formatMoney(Number(offer.total_amount), offer.currency))}<br>領収書: ${offer.receipt_requested ? "送信済み" : "希望なし"}</p>`)
+    });
+    const { data: updated, error: updateError } = await serviceClient.from("lesson_purchase_offers").update({
+      receipt_sent_at: offer.receipt_requested ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString()
+    }).eq("id", offer.id).select("*,students(id,student_id,email,name)").single();
+    if (updateError) throw updateError;
+    return res.status(200).json({ message: "入金確認・回数付与と通知が完了しました。", offer: updated, receiptLabel: copy.receiptLabel });
+  } catch (mailError) {
+    console.error("Purchase credits confirmed but notification failed.", { offerId: offer.offer_id });
+    return res.status(200).json({
+      message: "入金確認と回数付与は完了しましたが、確認メールまたは領収書の送信に失敗しました。講師から別途ご連絡ください。回数を再付与しないでください。",
+      offer: confirmed,
+      notificationFailed: true
+    });
   }
-  const paidAt = new Date().toISOString();
-  const receiptHtml = offer.receipt_requested ? buildReceiptHtml(offer) : "";
-  const copy = purchaseOfferCopy(offer);
-  const studentText = offer.display_language === "en"
-    ? `Payment has been confirmed for ${offer.package_label}. ${offer.quantity} lesson credits have been added to your account.${offer.receipt_requested ? " Your receipt is attached." : ""}`
-    : offer.display_language === "zh-Hant"
-      ? `已確認 ${offer.package_label} 的付款，${offer.quantity} 堂課已加入您的帳戶。${offer.receipt_requested ? "收據已附於本郵件。" : ""}`
-      : `${offer.package_label}の入金を確認しました。${offer.quantity}回分をアカウントへ反映しました。${offer.receipt_requested ? "領収書を添付しています。" : ""}`;
-  await sendEmail({
-    to: offer.students.email,
-    replyTo: tutorNotificationEmail,
-    subject: offer.display_language === "en" ? "Payment confirmed" : offer.display_language === "zh-Hant" ? "付款確認完成" : "レッスンパッケージの入金を確認しました",
-    text: studentText,
-    html: renderEmailHtml(`<p>${escapeHtml(studentText)}</p>`),
-    attachments: receiptHtml ? [{ filename: `receipt-${offer.offer_id}.html`, content: Buffer.from(receiptHtml, "utf8").toString("base64") }] : undefined
-  });
-  await sendEmail({
-    to: tutorNotificationEmail,
-    replyTo: offer.students.email,
-    subject: "購入代金の入金確認が完了しました",
-    text: `購入案内ID: ${offer.offer_id}\n生徒: ${offer.students.name || ""} (${offer.students.email})\nパッケージ: ${offer.package_label}\n回数: ${offer.quantity}回\n合計: ${formatMoney(Number(offer.total_amount), offer.currency)}\n領収書: ${offer.receipt_requested ? "送信済み" : "希望なし"}`,
-    html: renderEmailHtml(`<p>購入案内ID: ${escapeHtml(offer.offer_id)}<br>生徒: ${escapeHtml(offer.students.name || "")} (${escapeHtml(offer.students.email)})<br>パッケージ: ${escapeHtml(offer.package_label)}<br>回数: ${offer.quantity}回<br>合計: ${escapeHtml(formatMoney(Number(offer.total_amount), offer.currency))}<br>領収書: ${offer.receipt_requested ? "送信済み" : "希望なし"}</p>`)
-  });
-  const { data: updated, error: updateError } = await serviceClient.from("lesson_purchase_offers").update({
-    status: "paid",
-    paid_at: paidAt,
-    receipt_sent_at: offer.receipt_requested ? paidAt : null,
-    updated_at: paidAt
-  }).eq("id", offer.id).select("*,students(id,student_id,email,name)").single();
-  if (updateError) throw updateError;
-  return res.status(200).json({ message: `入金確認と${offer.receipt_requested ? "領収書送信" : "パッケージ反映"}が完了しました。`, offer: updated, receiptLabel: copy.receiptLabel });
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {

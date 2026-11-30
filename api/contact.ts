@@ -1,3 +1,5 @@
+import { learningEmail } from "../shared/learningEmail.js";
+
 type ContactRequest = {
   method?: string;
   body?: unknown;
@@ -232,7 +234,9 @@ export default async function handler(req: ContactRequest, res: ContactResponse)
           replyTo: recipientEmail,
           subject: copySubject || subject,
           text: requesterText,
-          html: renderEmailHtml(`<p>${escapeHtml(requesterText).replace(/\n/g, "<br />")}</p>`)
+          html: recipientGroup === "purchase"
+            ? learningEmail(`<p>${escapeHtml(requesterText).replace(/\n/g, "<br />")}</p>`)
+            : renderEmailHtml(`<p>${escapeHtml(requesterText).replace(/\n/g, "<br />")}</p>`)
         });
       } catch (error) {
         console.error("Requester copy email failed.", {

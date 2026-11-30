@@ -139,8 +139,8 @@ create table if not exists public.lesson_purchase_offers (
   pricing_reference_rate numeric not null default 0 check (pricing_reference_rate >= 0 and pricing_reference_rate < 1),
   final_customer_price numeric not null default 0 check (final_customer_price >= 0),
   total_amount numeric not null check (total_amount >= 0),
-  payment_method text not null check (payment_method in ('PayPal', 'PayPay')),
-  payment_link text not null,
+  payment_method text not null check (payment_method in ('PayPal', 'PayPay', 'BankTransfer')),
+  payment_link text,
   receipt_requested boolean not null default false,
   receipt_name text,
   display_language text not null default 'ja' check (display_language in ('ja', 'en', 'zh-Hant')),
@@ -151,6 +151,11 @@ create table if not exists public.lesson_purchase_offers (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.lesson_purchase_offers
+  drop constraint if exists lesson_purchase_offers_payment_method_check,
+  add constraint lesson_purchase_offers_payment_method_check check (payment_method in ('PayPal', 'PayPay', 'BankTransfer')),
+  alter column payment_link drop not null;
 
 -- Additive migration for projects created before payment pricing details were introduced.
 alter table public.lesson_purchase_offers add column if not exists base_price numeric not null default 0 check (base_price >= 0);

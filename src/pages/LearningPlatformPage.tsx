@@ -144,8 +144,8 @@ type LearningPurchaseOffer = {
   pricing_reference_rate?: number;
   final_customer_price?: number;
   total_amount: number;
-  payment_method: "PayPal" | "PayPay";
-  payment_link: string;
+  payment_method: "PayPal" | "PayPay" | "BankTransfer";
+  payment_link: string | null;
   receipt_requested: boolean;
   receipt_name: string | null;
   display_language: PlatformLanguage;
@@ -2065,7 +2065,8 @@ function TutorAvailabilityPage({
     quantity: 15,
     currency: "JPY" as "USD" | "JPY",
     unitPrice: 5_000,
-    paymentMethod: "PayPay" as const,
+    paymentMethod: "PayPay" as "PayPay" | "BankTransfer",
+    transferInstructions: "",
     paymentLink: "",
     receiptRequested: true,
     receiptName: "",
@@ -2092,7 +2093,7 @@ function TutorAvailabilityPage({
   });
   const isOwner = Boolean(adminToken);
   const purchaseOfferBaseTotal = purchaseOfferForm.unitPrice * purchaseOfferForm.quantity;
-  const purchaseOfferTotal = getPaymentPricingBreakdown(
+  const purchaseOfferTotal = purchaseOfferForm.paymentMethod === "BankTransfer" ? purchaseOfferBaseTotal : getPaymentPricingBreakdown(
     purchaseOfferBaseTotal,
     purchaseOfferForm.paymentMethod,
     purchaseOfferForm.currency
@@ -2418,12 +2419,12 @@ function TutorAvailabilityPage({
       )));
       setZoomLinkMessages((current) => ({
         ...current,
-        [normalizedEmail]: body.message || "Zoomリンクを保存しました。"
+        [normalizedEmail]: body.message || "受講リンクを保存しました。"
       }));
     } catch (error) {
       setZoomLinkMessages((current) => ({
         ...current,
-        [normalizedEmail]: error instanceof Error ? error.message : "Zoomリンクを保存できませんでした。"
+        [normalizedEmail]: error instanceof Error ? error.message : "受講リンクを保存できませんでした。"
       }));
     } finally {
       setSavingZoomEmail("");
@@ -2744,7 +2745,7 @@ function TutorAvailabilityPage({
         <section className="platform-card" id="student-package-summary">
           <h3>生徒別パッケージ一覧</h3>
           <form onSubmit={registerStudent} className="platform-form">
-            <p className="platform-muted">既存のStudent IDを使う生徒は、ここで登録すると一覧とZoomリンク設定に反映されます。</p>
+            <p className="platform-muted">既存のStudent IDを使う生徒は、ここで登録すると一覧と受講リンク設定に反映されます。</p>
             <div className="platform-grid two">
               <label>
                 Student ID
@@ -2800,12 +2801,12 @@ function TutorAvailabilityPage({
                   )) : <p>未登録</p>}
                 </div>
                 <label className="zoom-link-editor">
-                  Zoomリンク
+                  受講リンク（Microsoft Teams）
                   <input
                     type="url"
                     value={summary.zoomLink}
                     onChange={(event) => updateStudentZoomLink(summary.email, event.target.value)}
-                    placeholder="https://zoom.us/j/..."
+                    placeholder="https://teams.microsoft.com/meet/..."
                   />
                 </label>
                 <div className="button-row compact">
@@ -2815,7 +2816,7 @@ function TutorAvailabilityPage({
                     disabled={savingZoomEmail === summary.email.toLowerCase()}
                     onClick={() => void persistStudentZoomLink(summary, summary.zoomLink)}
                   >
-                    {savingZoomEmail === summary.email.toLowerCase() ? "保存中..." : "Zoomリンクを保存"}
+                    {savingZoomEmail === summary.email.toLowerCase() ? "保存中..." : "受講リンクを保存"}
                   </button>
                   {summary.zoomLink ? (
                     <a className="button secondary" href={summary.zoomLink} target="_blank" rel="noreferrer">
@@ -2974,7 +2975,7 @@ function TutorAvailabilityPage({
       <section className="platform-card platform-form" id="purchase-offer">
         <p className="eyebrow">Student Purchase Offer</p>
         <h3>生徒別購入案内</h3>
-        <p className="platform-muted">25分または50分のレッスン、回数、単価、決済リンクを指定して生徒へ購入案内を送信します。入金確認後はパッケージへ反映し、領収書希望者には領収書ファイルをメール添付します。</p>
+        <p className="platform-muted">銀行振込では、指定した通貨・単価の合計額と振込先を生徒に案内します。入金確認後に回数を付与し、領収書希望者にはメールで領収書をお送りします。</p>
         <p className="platform-note">PayPayの決済案内は日本円のみ対応します。米ドル表示のサービスを円で支払いたい生徒には、送信日の三井住友銀行公表・米ドルTTSを確認して円額を個別メールで案内してください。このフォームは為替換算と円建て領収書の自動発行には未対応です。</p>
         {!purchaseOffersReady ? <p className="form-error">購入案内を利用するには、更新後の supabase/schema.sql をSupabase SQL Editorで実行してください。空き枠登録はこのまま利用できます。</p> : null}
         <form className="platform-form nested-form" onSubmit={sendPurchaseOffer}>
@@ -3038,17 +3039,21 @@ function TutorAvailabilityPage({
                 setPurchaseOfferForm((current) => ({
                   ...current,
                   currency,
+                  transferInstructions: currency === "JPY" ? "三井住友銀行 赤坂支店\n普通 9449810\n口座名義（カナ）：ウケイ ユキコ" : "",
                   unitPrice: currency === "USD" ? 28 : 5_000
                 }));
               }}>
-                <option value="USD" disabled>USD（PayPayでは選択不可）</option>
+                <option value="USD" disabled={purchaseOfferForm.paymentMethod === "PayPay"}>USD{purchaseOfferForm.paymentMethod === "PayPay" ? "（PayPayでは選択不可）" : ""}</option>
                 <option value="JPY">JPY</option>
               </select>
             </label>
           </div>
           <div className="platform-grid three">
             <label className="time-slider-control">
-              {purchaseOfferForm.currency === "USD" ? (
+              {purchaseOfferForm.paymentMethod === "BankTransfer" ? (<>
+                <span>1枠あたりの請求単価（{purchaseOfferForm.currency}）</span>
+                <input type="number" min="0" max={purchaseOfferForm.currency === "JPY" ? 30000 : 100} step="1" required value={Number.isNaN(purchaseOfferForm.unitPrice) ? "" : purchaseOfferForm.unitPrice} onChange={event => setPurchaseOfferForm({ ...purchaseOfferForm, unitPrice: event.currentTarget.valueAsNumber })} />
+              </>) : purchaseOfferForm.currency === "USD" ? (
                 <>
                   <span>1枠あたり単価 <strong>{purchaseOfferForm.unitPrice} USD</strong></span>
                   <input
@@ -3112,11 +3117,17 @@ function TutorAvailabilityPage({
           <div className="platform-grid two">
             <label>
               決済方法
-              <input value="PayPay" readOnly />
+              <select value={purchaseOfferForm.paymentMethod} onChange={event => {
+                const method = event.target.value === "BankTransfer" ? "BankTransfer" : "PayPay";
+                setPurchaseOfferForm(current => ({ ...current, paymentMethod: method, currency: method === "PayPay" ? "JPY" : current.currency, unitPrice: method === "PayPay" ? (current.currency === "USD" ? 5000 : jpyUnitPriceOptions[getClosestJpyUnitPriceIndex(current.unitPrice)] ?? 5000) : current.unitPrice, transferInstructions: method === "BankTransfer" && current.currency === "JPY" ? "三井住友銀行 赤坂支店\n普通 9449810\n口座名義（カナ）：ウケイ ユキコ" : "", paymentLink: "" }));
+              }}><option>PayPay</option><option value="BankTransfer">銀行振込</option></select>
             </label>
             <label>
-              決済リンク
-              <input type="url" value={purchaseOfferForm.paymentLink} onChange={(event) => setPurchaseOfferForm({ ...purchaseOfferForm, paymentLink: event.target.value })} placeholder="https://..." required />
+              {purchaseOfferForm.paymentMethod === "BankTransfer" ? <>振込先（{purchaseOfferForm.currency}・案内メールに記載）
+                <textarea required rows={4} maxLength={2000} value={purchaseOfferForm.transferInstructions} onChange={event => setPurchaseOfferForm({ ...purchaseOfferForm, transferInstructions: event.target.value })} />
+              </> : <>決済リンク
+                <input type="url" value={purchaseOfferForm.paymentLink} onChange={(event) => setPurchaseOfferForm({ ...purchaseOfferForm, paymentLink: event.target.value })} placeholder="https://..." required />
+              </>}
             </label>
           </div>
           <label className="checkbox-row receipt-request-row">
@@ -3139,7 +3150,7 @@ function TutorAvailabilityPage({
               <strong>{offer.offer_id} / {offer.students.name || offer.students.email}</strong>
               <span>{offer.package_label} / {offer.duration_minutes}分 × {offer.quantity}回</span>
               <span>基準価格: {offer.currency} {(Number(offer.base_price) || Number(offer.unit_price) * offer.quantity).toLocaleString()}</span>
-              <span>販売価格: {offer.currency} {Number(offer.final_customer_price || offer.total_amount).toLocaleString()} / 決済方法: {offer.payment_method}</span>
+              <span>販売価格: {offer.currency} {Number(offer.final_customer_price || offer.total_amount).toLocaleString()} / 決済方法: {offer.payment_method === "BankTransfer" ? "銀行振込" : offer.payment_method}</span>
               {typeof offer.pricing_reference_rate === "number" ? <span>価格設計基準率: {(offer.pricing_reference_rate * 100).toFixed(4)}%</span> : null}
               <span>状態: {offer.status === "paid" ? "入金確認済み" : offer.status === "cancelled" ? "取消" : "入金待ち"} / 領収書: {offer.receipt_requested ? (offer.receipt_sent_at ? "送信済み" : "希望あり") : "希望なし"}</span>
               {offer.status === "pending_payment" ? (
@@ -4584,7 +4595,7 @@ function getLessonMenuLabelCopy(language: PlatformLanguage) {
       deliverySelectTitle: "実施方法",
       deliveryOnlineKicker: "Online",
       deliveryOnlineTitle: "オンラインレッスン",
-      deliveryOnlineDescription: "Zoom等のオンライン会議システムを想定しています。",
+      deliveryOnlineDescription: "Microsoft Teams等のオンライン会議システムを想定しています。",
       deliveryInPersonKicker: "In person",
       deliveryInPersonTitle: "対面レッスン",
       deliveryInPersonDescription: "オンライン単価の1.8倍を目安に個別調整します。開催地は相談可能。初回予約の方は必ず問い合わせください。",
@@ -4612,7 +4623,7 @@ function getLessonMenuLabelCopy(language: PlatformLanguage) {
       deliverySelectTitle: "Delivery mode",
       deliveryOnlineKicker: "Online",
       deliveryOnlineTitle: "Online lesson",
-      deliveryOnlineDescription: "Lessons are designed for Zoom or another online meeting system.",
+      deliveryOnlineDescription: "Lessons are designed for Microsoft Teams or another online meeting system.",
       deliveryInPersonKicker: "In person",
       deliveryInPersonTitle: "In-person lesson",
       deliveryInPersonDescription: "The fee is adjusted individually using 1.8x the online unit price as a guide. Location is negotiable. First-time students must inquire before booking.",
@@ -4640,7 +4651,7 @@ function getLessonMenuLabelCopy(language: PlatformLanguage) {
       deliverySelectTitle: "上課方式",
       deliveryOnlineKicker: "Online",
       deliveryOnlineTitle: "線上課程",
-      deliveryOnlineDescription: "課程預計使用 Zoom 等線上會議工具進行。",
+      deliveryOnlineDescription: "課程預計使用 Microsoft Teams 等線上會議工具進行。",
       deliveryInPersonKicker: "In person",
       deliveryInPersonTitle: "實體課程",
       deliveryInPersonDescription: "實體課程以線上單價的 1.8 倍為參考，個別協調。地點可討論，首次預約者請務必先詢問。",
@@ -4783,8 +4794,8 @@ function getLessonRuleCopy(language: PlatformLanguage, lessonKind: LessonKind) {
       ruleTitle: "レッスンのルール",
       rules: [
         "ご希望日時を送信後、日程をご案内します",
-        "オンラインレッスンは、Zoomにて行います",
-        "Zoom録画も可能です。希望される方は事前にお知らせください",
+        "オンラインレッスンは、Microsoft Teamsにて行います",
+        "レッスンの録画も可能です。希望される方は事前にお知らせください",
         "レッスン受講前に通信環境・デバイスの確認をお願いします",
         "日程変更やキャンセルが必要な場合は、理由を添えてご連絡ください。確認後にご案内します",
         "12時間前を過ぎたタイミングでの日程変更は、原則として返金いたしかねます",
@@ -4796,8 +4807,8 @@ function getLessonRuleCopy(language: PlatformLanguage, lessonKind: LessonKind) {
       ruleTitle: "Lesson Rules",
       rules: [
         "Send your preferred time, and schedule details will be shared by email.",
-        "Online lessons are held on Zoom.",
-        "Zoom recording is available upon advance request.",
+        "Online lessons are held on Microsoft Teams.",
+        "Microsoft Teams recording is available upon advance request.",
         "Please check your internet connection and device before the lesson.",
         "If you need to reschedule or cancel, please send a request with the reason. Details will be confirmed by email.",
         "Reschedule requests made within 12 hours of the lesson are generally non-refundable.",
@@ -4809,8 +4820,8 @@ function getLessonRuleCopy(language: PlatformLanguage, lessonKind: LessonKind) {
       ruleTitle: "課程規則",
       rules: [
         "送出希望時間後，將以電子郵件通知日程。",
-        "線上課程使用 Zoom 進行。",
-        "如需 Zoom ?影，請事先告知。",
+        "線上課程使用 Microsoft Teams 進行。",
+        "如需 課程錄影，請事先告知。",
         "上課前請確認網路環境與設備。",
         "如需改期或取消，請附上理由提出申請。確認後將以郵件通知。",
         "課程開始前 12 小時?提出改期，原則上不予退款。",

@@ -22,6 +22,18 @@ async function load(entry, define = {}) {
 const { isPayPalPaymentLink, isPaymentCurrencySupported } = await load("shared/paymentMethods.ts");
 const { getPaymentPricingBreakdown } = await load("src/config/paymentPricing.ts", { "import.meta.env": "{}" });
 const { japaneseLessonMenus } = await load("src/data/platform.ts");
+const { tutorBankOfferEmail } = await load("shared/tutorBankOffer.ts");
+
+test("tutor bank offers quote the negotiated amount in the chosen currency and escape the instructions", () => {
+  for (const [currency, unitPrice, total] of [["JPY", 5600, "JPY 44,800"], ["USD", 28, "USD 224"]]) {
+    for (const language of ["ja", "en", "zh-Hant"]) {
+      const mail = tutorBankOfferEmail({ currency, unitPrice, language, duration: 50, quantity: 8, studentId: "STU-TEST", course: "Lesson", name: "Test", instructions: "Bank\nBranch <A>" });
+      assert.ok(mail.text.includes(total) && mail.html.includes(total));
+      assert.ok(mail.html.includes("Bank<br>Branch &lt;A&gt;"));
+      assert.ok(mail.text.includes("STU-TEST"));
+    }
+  }
+});
 
 test("new payment links reject PayPal hosts without blocking PayPay", () => {
   assert.equal(isPayPalPaymentLink("https://www.paypal.com/invoice/payerView/details"), true);

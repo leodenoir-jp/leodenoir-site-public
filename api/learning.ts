@@ -1,4 +1,6 @@
 import { isPayPalPaymentLink, isPaymentCurrencySupported } from "../shared/paymentMethods.js";
+import { tutorBankOfferEmail } from "../shared/tutorBankOffer.js";
+import { learningEmail } from "../shared/learningEmail.js";
 import { openCounselingSlotsForLearning } from "./counseling.js";
 
 declare const process: {
@@ -46,8 +48,8 @@ type PurchaseOfferRecord = {
   pricing_reference_rate?: number;
   final_customer_price?: number;
   total_amount: number;
-  payment_method: "PayPal" | "PayPay";
-  payment_link: string;
+  payment_method: "PayPal" | "PayPay" | "BankTransfer";
+  payment_link: string | null;
   receipt_requested: boolean;
   receipt_name: string | null;
   display_language: "ja" | "en" | "zh-Hant";
@@ -998,7 +1000,7 @@ async function saveStudentZoomLink(body: Record<string, unknown>, req: ApiReques
     return res.status(400).json({ message: "Student IDとメールアドレスを確認してください。" });
   }
   if (zoomLink && !/^https:\/\//i.test(zoomLink)) {
-    return res.status(400).json({ message: "Zoomリンクはhttps://から入力してください。" });
+    return res.status(400).json({ message: "受講リンクはhttps://から入力してください。" });
   }
 
   const serviceClient = await createServiceClient();
@@ -1016,7 +1018,7 @@ async function saveStudentZoomLink(body: Record<string, unknown>, req: ApiReques
     throw error;
   }
   if (!data) return res.status(404).json({ message: "対象の生徒が見つかりません。" });
-  return res.status(200).json({ message: "Zoomリンクを保存しました。", student: data });
+  return res.status(200).json({ message: "受講リンクを保存しました。", student: data });
 }
 
 async function deleteStudent(body: Record<string, unknown>, req: ApiRequest, res: ApiResponse) {
@@ -1112,11 +1114,6 @@ async function findOrCreateStudent(serviceClient: Awaited<ReturnType<typeof crea
   const { data: existing, error: findError } = await serviceClient.from("students").select("id,student_id,email,name").eq("email", email).maybeSingle();
   if (findError) throw findError;
   if (existing) {
-    if (name && existing.name !== name) {
-      const { data, error } = await serviceClient.from("students").update({ name, updated_at: new Date().toISOString() }).eq("id", existing.id).select("id,student_id,email,name").single();
-      if (error) throw error;
-      return data;
-    }
     return existing;
   }
   const studentId = await generateStudentId(serviceClient);
@@ -1157,21 +1154,26 @@ async function sendPurchaseOffer(body: Record<string, unknown>, req: ApiRequest,
   const lessonMenuId = cleanText(body.lessonMenuId);
   const packageLabel = cleanText(body.packageLabel);
   const durationMinutes = Number(body.durationMinutes) === 25 ? 25 : 50;
-  const quantity = Math.floor(Number(body.quantity));
-  const currency = cleanText(body.currency) === "JPY" ? "JPY" : "USD";
+  const quantity = Number(body.quantity);
+  const currency = cleanText(body.currency);
+  if (currency !== "JPY" && currency !== "USD") return res.status(400).json({ message: "通貨を指定してください。" });
   const unitPrice = Number(body.unitPrice);
   const paymentMethod = cleanText(body.paymentMethod);
   const paymentLink = cleanText(body.paymentLink);
   const receiptRequested = body.receiptRequested === true;
   const receiptName = cleanText(body.receiptName);
   const displayLanguage = cleanText(body.displayLanguage) === "en" ? "en" : cleanText(body.displayLanguage) === "zh-Hant" ? "zh-Hant" : "ja";
-  if (!emailPattern.test(email) || !lessonMenuId || !packageLabel || quantity < 1 || quantity > 100 || !Number.isFinite(unitPrice) || unitPrice < 0 || (currency === "USD" && unitPrice > 100) || (currency === "JPY" && unitPrice > 30_000) || paymentMethod !== "PayPay" || !isPaymentCurrencySupported(paymentMethod, currency) || !/^https:\/\//i.test(paymentLink) || isPayPalPaymentLink(paymentLink)) {
+  const bank = paymentMethod === "BankTransfer";
+  const instructions = cleanText(body.transferInstructions);
+  if (bank && (!instructions || instructions.length > 2000 || !Number.isInteger(unitPrice) || typeof body.unitPrice !== "number")) return res.status(400).json({ message: "銀行振込の単価と振込先を確認してください。" });
+  if (!emailPattern.test(email) || !lessonMenuId || !packageLabel || !Number.isInteger(quantity) || quantity < 1 || quantity > 100 || !Number.isFinite(unitPrice) || unitPrice < 0 || (currency === "USD" && unitPrice > 100) || (currency === "JPY" && unitPrice > 30_000) || (!bank && (paymentMethod !== "PayPay" || !/^https:\/\//i.test(paymentLink) || isPayPalPaymentLink(paymentLink))) || !isPaymentCurrencySupported(paymentMethod, currency)) {
     return res.status(400).json({ message: "生徒情報、パッケージ内容、決済リンクを確認してください。" });
   }
   const serviceClient = await createServiceClient();
   const student = await findOrCreateStudent(serviceClient, email, name);
   const offerId = `LPO-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
-  const pricing = purchasePricing(unitPrice, quantity, currency, paymentMethod);
+  const exactTotal = unitPrice * quantity;
+  const pricing = bank ? { basePrice: exactTotal, paymentAdjustedPrice: exactTotal, variableProcessingRate: 0, pricingReferenceRate: 0, finalCustomerPrice: exactTotal } : purchasePricing(unitPrice, quantity, currency, "PayPay");
   const offerInsert = {
     offer_id: offerId,
     student_id: student.id,
@@ -1189,7 +1191,7 @@ async function sendPurchaseOffer(body: Record<string, unknown>, req: ApiRequest,
     final_customer_price: pricing.finalCustomerPrice,
     total_amount: pricing.finalCustomerPrice,
     payment_method: paymentMethod,
-    payment_link: paymentLink,
+    payment_link: bank ? null : paymentLink,
     receipt_requested: receiptRequested,
     receipt_name: receiptRequested ? (receiptName || name || email) : null,
     display_language: displayLanguage,
@@ -1219,7 +1221,7 @@ async function sendPurchaseOffer(body: Record<string, unknown>, req: ApiRequest,
   }
   if (insertResult.error) throw insertResult.error;
   const offer = insertResult.data as PurchaseOfferRecord;
-  const copy = purchaseOfferCopy(offer);
+  const copy = bank ? tutorBankOfferEmail({ language: displayLanguage, name: student.name || email, studentId: student.student_id, course: packageLabel, duration: durationMinutes, quantity, currency, unitPrice, instructions }) : { ...purchaseOfferCopy(offer), html: undefined };
   const tutorEmail = tutorNotificationEmail.trim().toLowerCase();
   try {
     await sendEmail({
@@ -1228,7 +1230,7 @@ async function sendPurchaseOffer(body: Record<string, unknown>, req: ApiRequest,
       replyTo: tutorEmail,
       subject: copy.subject,
       text: copy.text,
-      html: renderEmailHtml(`<p>${escapeHtml(copy.text).replace(/\n/g, "<br />")}</p>`)
+      html: copy.html ?? learningEmail(`<p>${escapeHtml(copy.text).replace(/\n/g, "<br />")}</p>`)
     });
   } catch (mailError) {
     const { error: rollbackError } = await serviceClient.from("lesson_purchase_offers").delete().eq("id", offer.id);

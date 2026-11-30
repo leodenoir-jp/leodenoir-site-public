@@ -3266,6 +3266,9 @@ function StudentDashboard({
   const [authProvider, setAuthProvider] = useState<StudentProfile["provider"]>("email");
   const [authMessage, setAuthMessage] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  const authSubmittingRef = useRef(false);
+  const signupCompletedRef = useRef(false);
+  const [signupCompleted, setSignupCompleted] = useState(false);
   const [blockEmail, setBlockEmail] = useState("");
   const emailAuthRef = useRef<HTMLDivElement>(null);
   const [calendarMonth, setCalendarMonth] = useState(getCurrentCalendarMonth);
@@ -3392,6 +3395,7 @@ function StudentDashboard({
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (authSubmittingRef.current || (authMode === "signup" && signupCompletedRef.current)) return;
     const nextEmail = loginEmail.trim().toLowerCase();
 
     if (supabaseAvailable) {
@@ -3407,6 +3411,7 @@ function StudentDashboard({
         }
       }
 
+      authSubmittingRef.current = true;
       setAuthBusy(true);
       setAuthMessage("");
       try {
@@ -3429,10 +3434,15 @@ function StudentDashboard({
           return;
         }
         window.sessionStorage.setItem(authPendingKey, "email");
+        if (authMode === "signup") {
+          signupCompletedRef.current = true;
+          setSignupCompleted(true);
+        }
         setAuthMessage(authMode === "signup" ? text.signUpLinkSent : text.signInLinkSent);
       } catch {
         setAuthMessage(text.authRequestFailure);
       } finally {
+        authSubmittingRef.current = false;
         setAuthBusy(false);
       }
       return;
@@ -3467,10 +3477,10 @@ function StudentDashboard({
           <p>{text.loginLead}</p>
           <p className="platform-note">{supabaseAvailable ? text.secureAuthEnabled : text.localAuthFallback}</p>
           <div className="segmented-control" aria-label="Sign in or sign up">
-            <button className={authMode === "signin" ? "active" : ""} type="button" onClick={() => setAuthMode("signin")}>
+            <button className={authMode === "signin" ? "active" : ""} type="button" disabled={authBusy} onClick={() => { setAuthMode("signin"); setAuthMessage(""); }}>
               {text.signIn}
             </button>
-            <button className={authMode === "signup" ? "active" : ""} type="button" onClick={() => setAuthMode("signup")}>
+            <button className={authMode === "signup" ? "active" : ""} type="button" disabled={authBusy} onClick={() => { setAuthMode("signup"); setAuthMessage(""); }}>
               {text.signUp}
             </button>
           </div>
@@ -3478,7 +3488,7 @@ function StudentDashboard({
             <button className={`button secondary ${authProvider === "google" ? "active" : ""}`} type="button" onClick={() => void startGoogleAuth()} disabled={authBusy || authStatus === "checking"}>
               {authBusy || authStatus === "checking" ? "Google確認中..." : "Google"}
             </button>
-            <button className={`button secondary ${authProvider === "email" ? "active" : ""}`} type="button" onClick={selectEmailAuth}>
+            <button className={`button secondary ${authProvider === "email" ? "active" : ""}`} type="button" disabled={authBusy} onClick={selectEmailAuth}>
               Email
             </button>
           </div>
@@ -3487,16 +3497,21 @@ function StudentDashboard({
               {authMode === "signup" ? (
                 <label>
                   {text.name}
-                  <input value={loginName} onChange={(event) => setLoginName(event.target.value)} placeholder="お名前" />
+                  <input value={loginName} disabled={authBusy || signupCompleted} onChange={(event) => setLoginName(event.target.value)} placeholder="お名前" />
                 </label>
               ) : null}
               <label>
                 {authMode === "signup" ? text.registeredEmail : text.signInIdentifier}
-                <input type={authMode === "signup" ? "email" : "text"} value={loginEmail} onChange={(event) => setLoginEmail(event.target.value)} placeholder={authMode === "signup" ? "student@example.com" : "Student ID / student@example.com"} required />
+                <input type={authMode === "signup" ? "email" : "text"} disabled={authBusy || (authMode === "signup" && signupCompleted)} value={loginEmail} onChange={(event) => setLoginEmail(event.target.value)} placeholder={authMode === "signup" ? "student@example.com" : "Student ID / student@example.com"} required />
               </label>
             </div>
           ) : null}
-          {authMessage ? (
+          {authMode === "signup" && signupCompleted ? (
+            <div role="status">
+              <p className="form-success">{text.signUpLinkSent}</p>
+              <p className="platform-note">{text.signUpNextStep}</p>
+            </div>
+          ) : authMessage ? (
             <p className={
               authStatus === "checking" || authStatus === "signed-in" || authMessage.startsWith("StudentID") || authMessage === text.signUpLinkSent || authMessage === text.signInLinkSent
                 ? "form-success"
@@ -3506,8 +3521,8 @@ function StudentDashboard({
             </p>
           ) : null}
           {authProvider === "email" ? (
-            <button className="button primary" type="submit" disabled={authBusy || authStatus === "checking"}>
-              {authBusy ? text.authSending : authMode === "signup" ? text.signUpButton : text.loginButton}
+            <button className="button primary" type="submit" disabled={authBusy || authStatus === "checking" || (authMode === "signup" && signupCompleted)}>
+              {authBusy ? text.authSending : authMode === "signup" ? signupCompleted ? text.signUpLinkSent : text.signUpButton : text.loginButton}
             </button>
           ) : null}
         </form>
@@ -4261,8 +4276,9 @@ function getStudentPageCopy(language: PlatformLanguage) {
       loginButton: "確認する",
       signUpButton: "StudentIDを発行する",
       authSending: "送信中",
-      signInLinkSent: "サインイン用リンクをメールで送信しました。メールをご確認ください。",
-      signUpLinkSent: "StudentID登録リンクをメールで送信しました。メールをご確認ください。",
+      signInLinkSent: "サインイン受付完了。メール内の本人確認リンクをご利用ください。到着まで時間がかかる場合があります。",
+      signUpLinkSent: "登録完了！",
+      signUpNextStep: "ログインには、登録メールアドレスに届く本人確認リンクをご利用ください。到着まで時間がかかる場合があります。",
       authRequestFailure: "認証リンクを送信できませんでした。時間をおいて再度お試しください。",
       authNotFound: "StudentIDまたはメールアドレスを確認してください。",
       emailValidationError: "メールアドレスの形式を確認してください。",
@@ -4355,8 +4371,9 @@ function getStudentPageCopy(language: PlatformLanguage) {
       loginButton: "Continue",
       signUpButton: "Issue StudentID",
       authSending: "Sending",
-      signInLinkSent: "A sign-in link has been sent to your email.",
-      signUpLinkSent: "A StudentID registration link has been sent to your email.",
+      signInLinkSent: "Sign-in request accepted. Use the verification link in your email. Delivery may take some time.",
+      signUpLinkSent: "Registration complete!",
+      signUpNextStep: "To sign in, use the verification link in your registration email. Delivery may take some time.",
       authRequestFailure: "The authentication link could not be sent. Please try again later.",
       authNotFound: "Please check your StudentID or email address.",
       emailValidationError: "Please check the email address format.",
@@ -4449,8 +4466,9 @@ function getStudentPageCopy(language: PlatformLanguage) {
       loginButton: "確認",
       signUpButton: "發行 StudentID",
       authSending: "送出中",
-      signInLinkSent: "已將登入連結寄到您的電子郵件。",
-      signUpLinkSent: "已將 StudentID 註冊連結寄到您的電子郵件。",
+      signInLinkSent: "已受理登入申請。請使用電子郵件中的身分驗證連結，郵件可能需要一些時間才會送達。",
+      signUpLinkSent: "註冊完成！",
+      signUpNextStep: "登入時請使用寄至註冊電子郵件的身分驗證連結。郵件可能需要一些時間才會送達。",
       authRequestFailure: "無法寄出認證連結，請稍後再試。",
       authNotFound: "請確認 StudentID 或電子郵件。",
       emailValidationError: "請確認電子郵件格式。",

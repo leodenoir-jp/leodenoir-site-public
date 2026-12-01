@@ -1,3 +1,4 @@
+import { PageLanguageHeader } from "../components/PageLanguageHeader";
 import { useSiteLanguage } from "../lib/siteLanguage";
 import { localizeService } from "../data/servicesLocalized";
 import { useSiteText } from "../data/siteUi";
@@ -15,7 +16,7 @@ export function ServicesPage({ route }: { route: Route }) {
       <Seo title="Services" description={t("法人向け、個人向け、教育、制作依頼の各サービスを一覧で紹介します。")} />
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">Services</p>
+          <PageLanguageHeader eyebrow="Services" />
           <h1>{t("相談・依頼できること")}</h1>
           <p>{t("目的別にサービスを整理しています。カードを選択すると詳細ページへ移動します。")}</p>
         </div>

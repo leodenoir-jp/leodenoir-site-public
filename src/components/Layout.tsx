@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { LanguageSelect, choose, useSiteLanguage } from "../lib/siteLanguage";
+import { choose, useSiteLanguage } from "../lib/siteLanguage";
 import { useSiteText } from "../data/siteUi";
 import type { MouseEvent, ReactNode } from "react";
 import type { Route } from "../App";
@@ -41,7 +41,6 @@ export function Layout({ children, route }: LayoutProps) {
               </a>
             ))}
           </nav>
-          {multilingual ? <LanguageSelect /> : null}
         </div>
       </header>
       <main id="main-content">{children}</main>

@@ -1,11 +1,11 @@
 import { choose, useSiteLanguage, type SiteLanguage } from "../lib/siteLanguage";
 export const uiRows = [
   ["About Me","About Me","關於我"], ["Services","Services","服務"], ["Contact","Contact","聯絡"],
-  ["法人向け、個人向け、教育、制作依頼の各サービスを一覧で紹介します。","Explore services for organizations and individuals, education and creative commissions.","瀏覽企業、個人、教育與製作委託等各項服務。"],
+  ["法人向け、個人向け、教育、制作依頼の各サービスを一覧で紹介します。","Explore services for organizations and individuals, education and creative commissions.","瀏覽公司、個人、教育與製作委託等各項服務。"],
   ["Leo de Noir / Workaholic Owl への相談・依頼はこちらからお問い合わせください。","Contact Leo de Noir / Workaholic Owl for consultations and service requests.","歡迎聯絡Leo de Noir / Workaholic Owl，洽詢諮詢與服務委託。"],
   ["本文へ移動","Skip to content","跳至主要內容"], ["TOPへ移動","Go to home","返回首頁"], ["メインナビゲーション","Main navigation","主要導覽"],
   ["利用規約","Terms of Use","使用條款"], ["プライバシーポリシー","Privacy Policy","隱私權政策"], ["特定商取引法に基づく表記","Commercial Disclosures (Japan)","日本特定商取引法相關資訊"],
-  ["お問い合わせフォーム","Contact form","聯絡表單"], ["法人向け","For organizations","企業及組織"], ["個人向け","For individuals","個人"], ["詳細を見る","View details","查看詳情"],
+  ["お問い合わせフォーム","Contact form","聯絡表單"], ["法人向け","For organizations","公司"], ["個人向け","For individuals","個人"], ["詳細を見る","View details","查看詳情"],
   ["組織変革・人材開発支援","Organizational Change & People Development","組織變革與人才發展"], ["キャリア形成・対話支援","Career Development & Dialogue","職涯發展與對話支持"], ["教育","Education","教育"], ["専門相談・制作依頼","Specialist Consultations & Creative Services","專業諮詢與製作委託"],
   ["相談・依頼できること","Explore our services","服務項目"], ["目的別にサービスを整理しています。カードを選択すると詳細ページへ移動します。","Browse services by purpose and select a service for full details.","依需求瀏覽服務，選擇項目即可查看詳細介紹。"],
   ["お支払いについて","Payment information","付款資訊"], ["各種サービス先で支払い方法を指定しております。その際に、キャンセルポリシーおよび予約方法についてもご確認ください。","Payment methods are specified for each service. Please also review its cancellation policy and booking instructions.","各項服務會分別說明付款方式，請同時確認取消政策與預約方法。"],
@@ -14,7 +14,7 @@ export const uiRows = [
   ["問い合わせ導線","Contact options","聯絡選項"], ["問い合わせ","Contact","聯絡"], ["問い合わせる","Contact us","聯絡我們"], ["相談・依頼する","Explore services","瀏覽服務"], ["内容が固まっていない段階でも、まずはお問い合わせフォームからご相談ください。","You are welcome to contact us even if your needs are not fully defined yet.","即使需求尚未明確，也歡迎先透過聯絡表單與我們討論。"], ["予約する","Book now","立即預約"], ["Learningページで確認する","Visit Learning","前往 Learning"], ["外部サイトで確認する","Visit external website","前往外部網站"],
   ["メール鑑定について","Email tarot readings","關於電子郵件塔羅解讀"], ["以下の料金・お届け日数・質問回数は、メール鑑定のみのご案内です。オンライン・対面鑑定には適用されません。","The following fees, delivery estimates and follow-up limits apply only to email readings, not online or in-person sessions.","以下費用、交付時間與提問次數僅適用於電子郵件解讀，不適用於線上或面對面解讀。"], ["ご連絡・返信期限・キャンセルについて（全鑑定共通）","Communication, reply deadlines & cancellation (all readings)","聯絡、回覆期限與取消（所有解讀方式適用）"],
   ["お問い合わせ","Contact us","聯絡我們"], ["お問い合わせについては、下記フォームより承っております。必要事項を入力・選択の上、送信ボタンを押してください。","Please complete the required fields below and submit your inquiry.","請填寫並選擇下方必填項目後送出詢問。"], ["送信しました。","Your inquiry has been sent.","您的詢問已送出。"], ["送信できませんでした。必須項目を確認するか、送信先メールアドレスへ直接ご連絡ください。","Unable to send. Check the required fields or contact us directly at the email address shown.","無法送出。請確認必填欄位，或直接透過頁面所列的電子郵件聯絡我們。"],
-  ["名前","Name","姓名"], ["必須","Required","必填"], ["メールアドレス","Email address","電子郵件地址"], ["法人／個人","Organization or individual","企業／個人"], ["法人","Organization","企業／組織"], ["個人","Individual","個人"], ["お問い合わせいただく項目","Services you are interested in","欲詢問的服務"], ["その他","Other","其他"], ["メッセージ","Message","訊息內容"], ["送信中","Sending…","傳送中…"], ["送信する","Send inquiry","送出詢問"], ["送信先","Email us","聯絡信箱"],
+  ["名前","Name","姓名"], ["必須","Required","必填"], ["メールアドレス","Email address","電子郵件地址"], ["法人／個人","Organization or individual","公司／個人"], ["法人","Organization","公司"], ["個人","Individual","個人"], ["お問い合わせいただく項目","Services you are interested in","欲詢問的服務"], ["その他","Other","其他"], ["メッセージ","Message","訊息內容"], ["送信中","Sending…","傳送中…"], ["送信する","Send inquiry","送出詢問"], ["送信先","Email us","聯絡信箱"],
   ["3つのプランから選ぶ","Choose your plan","選擇適合您的方案"], ["今の自分を知る。3ヶ月先へ進む。1年先を見通す。","Understand where you are. Move toward the next three months. Look a year ahead.","認識現在的自己，朝三個月後邁進，展望一年後的未來。"],
   ["初月限定トライアル","First-month trial","首月體驗"], ["スタンダード","Standard","標準方案"], ["プレミアム","Premium","進階方案"], ["初月","first month","首月"], ["月","month","月"],
   ["今の自分を知り、まず動き出す","Understand yourself and take the first step","認識自己，踏出第一步"], ["3ヶ月先の変化を積み重ねる","Build change over the next three months","逐步累積三個月後的改變"], ["1年先の未来から、今を逆算する","Work backward from the future you want in a year","從一年後的理想未來，規劃當下行動"],

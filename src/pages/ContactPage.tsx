@@ -1,3 +1,4 @@
+import { PageLanguageHeader } from "../components/PageLanguageHeader";
 import { useSiteLanguage } from "../lib/siteLanguage";
 import { localizeService } from "../data/servicesLocalized";
 import { useSiteText } from "../data/siteUi";
@@ -59,7 +60,7 @@ export function ContactPage() {
       <Seo title="Contact" description={t("Leo de Noir / Workaholic Owl への相談・依頼はこちらからお問い合わせください。")} />
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">Contact</p>
+          <PageLanguageHeader eyebrow="Contact" />
           <h1>{t("お問い合わせ")}</h1>
           <p>{t("お問い合わせについては、下記フォームより承っております。必要事項を入力・選択の上、送信ボタンを押してください。")}</p>
         </div>

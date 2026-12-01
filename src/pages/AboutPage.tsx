@@ -1,3 +1,4 @@
+import { PageLanguageHeader } from "../components/PageLanguageHeader";
 import type { Route } from "../App";
 import { handleNav } from "../components/Layout";
 import { SectionHeader } from "../components/SectionHeader";
@@ -14,7 +15,7 @@ export function AboutPage({ route }: { route: Route }) {
       <Seo title="About Me" description="Leo de Noir / Workaholic Owl の運営者、活動領域、理念を紹介します。" />
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">About Me</p>
+          <PageLanguageHeader eyebrow="About Me" />
           <h1>たった一人の変化から、組織や社会に変革をもたらすと信じて。</h1>
           <p>{siteConfig.officialName} の運営者と活動理念を紹介します。</p>
         </div>
@@ -156,8 +157,8 @@ export function AboutPage({ route }: { route: Route }) {
                 関連記事：https://note.com/leotimez555/n/n0242d4c8b90a
               </li>
               <li>独立後3ヶ月間で、自事業における各種サービス200件成約。</li>
-              <li>タロットカード鑑定 2,500件実施。（2026年10月28日時点）</li>
-              <li>1on1日本語レッスン 累計 80名、1,000レッスン完了。（2026年10月28日時点）</li>
+              <li>個別カウンセリング・タロットカード鑑定 累計3,000件実施。（2026年12月1日時点）</li>
+              <li>1on1日本語レッスン 累計 85名、1,300レッスン完了。（2026年12月1日時点）</li>
             </ul>
           </div>
         </div>

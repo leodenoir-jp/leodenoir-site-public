@@ -1,0 +1,25 @@
+/* Keep page language controls separate from the shared navigation. */
+html[lang] .header-inner { flex-wrap: nowrap; padding-block: 0; }
+.page-intro-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.page-intro-top > .eyebrow { margin: 0; }
+.page-hero:has(.page-language-control) { position: relative; padding-bottom: 100px; }
+.page-language-control { display: flex; align-items: center; gap: 14.4px; position: absolute; right: max(20px, calc((100% - 1120px) / 2)); bottom: 18px; }
+.page-language-label { color: var(--muted); font-size: 13.2px; font-weight: 600; white-space: nowrap; }
+.page-language-options { display: flex; padding: 3.6px; border: 1px solid var(--line); border-radius: 7.2px; background: var(--surface); }
+.page-language-options button { height: 38.4px; min-width: 81.6px; padding: 0 14.4px; border: 0; border-radius: 3.6px; background: transparent; color: var(--muted); font-size: 14.4px; font-weight: 700; line-height: 1; cursor: pointer; }
+.page-language-options button:hover { background: var(--surface-muted); color: var(--ink); }
+.page-language-options button[aria-pressed="true"] { background: var(--navy); color: white; }
+.page-language-options button:focus-visible { outline: 2px solid #53768e; outline-offset: 3px; }
+@media(max-width:900px) {
+  html[lang] .header-inner { padding-block: 16px; }
+}
+@media(max-width:600px) {
+  .page-intro-top, .service-detail-hero .page-intro-top { align-items: flex-start; flex-direction: column; gap: 15px; margin-bottom: 22px; }
+  .page-language-control { gap: 12px; right: 14px; }
+  .page-language-options button { height: 40.8px; min-width: 81.6px; }
+  .header-inner .main-nav { order: initial; flex: initial; }
+}
+@media(max-width:360px) {
+  .page-hero:has(.page-language-control) { padding-bottom: 120px; }
+  .page-language-control { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 28px); row-gap: 5px; }
+}

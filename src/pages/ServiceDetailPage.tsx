@@ -1,3 +1,4 @@
+import { PageLanguageHeader } from "../components/PageLanguageHeader";
 import { useSiteLanguage } from "../lib/siteLanguage";
 import { localizeService } from "../data/servicesLocalized";
 import { tarotTermsLocalized } from "../data/tarotTermsLocalized";
@@ -52,13 +53,15 @@ export function ServiceDetailPage({ route }: { route: Route }) {
     <>
       <Seo title={service.title} description={service.summary} />
       <section className="page-hero service-detail-hero">
-        <div className="container two-column">
-          <div>
-            <p className="eyebrow">{t(service.category)}</p>
-            <h1>{service.title}</h1>
-            <p>{service.catchCopy}</p>
+        <div className="container">
+          <PageLanguageHeader eyebrow={t(service.category)} />
+          <div className="two-column">
+            <div>
+              <h1>{service.title}</h1>
+              <p>{service.catchCopy}</p>
+            </div>
+            <img src={service.image} alt="" />
           </div>
-          <img src={service.image} alt="" />
         </div>
       </section>
       {isLifeCareer ? (

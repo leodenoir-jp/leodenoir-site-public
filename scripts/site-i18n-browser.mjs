@@ -20,7 +20,12 @@ try {
       await page.goto(base+path);
       await page.locator('main h1').waitFor();
       await page.waitForFunction(value=>document.documentElement.lang===value,lang);
-      assert.equal(await page.locator('.site-language-select').inputValue(),lang);
+      assert.equal(await page.locator('.page-language-options button[aria-pressed="true"]').getAttribute('lang'),lang);
+      assert.equal(await page.locator('header .site-language-select').count(),0);
+      const layout=await page.evaluate(()=>{const hero=document.querySelector('.page-hero').getBoundingClientRect();const control=document.querySelector('.page-language-control').getBoundingClientRect();const title=document.querySelector('main h1').getBoundingClientRect();return {bottom:hero.bottom-control.bottom,belowTitle:control.top>=title.bottom,inside:control.left>=hero.left&&control.right<=hero.right};});
+      assert.ok(layout.bottom>=17&&layout.bottom<=20&&layout.belowTitle&&layout.inside,JSON.stringify({width,lang,path,layout}));
+      if(path==='/about') {const text=await page.locator('main').innerText();for(const value of ['85','1,300','3,000']) assert.ok(text.includes(value));}
+      if(path==='/contact'&&lang==='zh-Hant') assert.equal(await page.locator('label').filter({has:page.locator('input[value="法人"]')}).innerText(),'公司');
       assert.ok((await page.locator('main h1').innerText()).length>0);
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
       assert.equal(overflow,false,`${width}/${lang}${path} horizontal overflow`);
@@ -50,10 +55,13 @@ try {
   }
   const context=await browser.newContext();const page=await context.newPage();
   await page.goto(base+'/services');
-  await page.locator('.site-language-select').selectOption('en');
+  await page.locator('.page-language-options button[lang="en"]').click();
   await page.locator('.main-nav a[href="/contact"]').click();
-  assert.equal(await page.locator('.site-language-select').inputValue(),'en');
-  await page.reload();assert.equal(await page.locator('.site-language-select').inputValue(),'en');
+  assert.equal(await page.locator('.page-language-options button[aria-pressed="true"]').getAttribute('lang'),'en');
+  await page.reload();assert.equal(await page.locator('.page-language-options button[aria-pressed="true"]').getAttribute('lang'),'en');
+  await page.goto(base+'/');
+  assert.equal(await page.locator('.main-nav a[href="/contact"]').innerText(),'Contact');
+  assert.equal(await page.locator('h2').filter({hasText:'どのサービスが最適か迷っていますか？まずはお問い合わせください。'}).count(),1);
   await context.close();
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({pageViewportLanguageChecks:checked,formChecks:6,languageRetention:true,browserErrors:0}));

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { BackToTop } from "./BackToTop";
 import { choose, useSiteLanguage } from "../lib/siteLanguage";
 import { useSiteText } from "../data/siteUi";
 import type { MouseEvent, ReactNode } from "react";
@@ -45,6 +46,7 @@ export function Layout({ children, route }: LayoutProps) {
       </header>
       <main id="main-content">{children}</main>
       <Footer route={route} />
+      <BackToTop />
     </>
   );
 }

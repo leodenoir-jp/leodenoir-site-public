@@ -18,6 +18,7 @@
     "@holiday-jp/holiday_jp": "2.5.1",
     "@supabase/supabase-js": "^2.110.8",
     "@vitejs/plugin-react": "^4.3.4",
+    "lucide-react": "^1.84.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "svix": "^2.11.1",

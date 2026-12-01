@@ -1,7 +1,6 @@
 import { isPayPalPaymentLink, isPaymentCurrencySupported } from "../shared/paymentMethods.js";
 import { tutorBankOfferEmail } from "../shared/tutorBankOffer.js";
 import { learningEmail } from "../shared/learningEmail.js";
-import { openCounselingSlotsForLearning } from "./counseling.js";
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -158,17 +157,9 @@ async function requestStudentBookings(body: Record<string, unknown>, req: ApiReq
   if (bookingsResult.error) throw bookingsResult.error;
   if (availabilityResult.error) throw availabilityResult.error;
   const listedSlots = availabilityResult.data ?? [];
-  const needsSharedSlots = slots.some((slot) => !listedSlots.some((listed: Record<string, unknown>) => (
-    new Date(String(listed.starts_at)).getTime() === slot.start.getTime()
-    && new Date(String(listed.ends_at)).getTime() >= slot.end.getTime()
-  )));
-  const sharedSlots = needsSharedSlots ? await openCounselingSlotsForLearning() : [];
   if (slots.some((slot) => !listedSlots.some((listed: Record<string, unknown>) => (
     new Date(String(listed.starts_at)).getTime() === slot.start.getTime()
     && new Date(String(listed.ends_at)).getTime() >= slot.end.getTime()
-  )) && !sharedSlots.some((shared) => (
-    new Date(shared.start).getTime() === slot.start.getTime()
-    && new Date(shared.end).getTime() >= slot.end.getTime()
   )))) return res.status(409).json({ message: "選択した枠は現在公開されていません。再読み込みしてください。" });
   const packages = packagesResult.data ?? [];
   const purchased = packages.reduce((sum: number, item: Record<string, unknown>) => sum + Number(item.purchased_lessons), 0);

@@ -348,7 +348,6 @@ export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
   const [blockedStudents, setBlockedStudents] = useState<string[]>(initialBlockedStudents);
   const [reviews, setReviews] = useState<LessonReview[]>(importedLessonReviews);
   const [availabilitySlots, setAvailabilitySlotsBase] = useState<TutorAvailabilitySlot[]>([]);
-  const [sharedAvailabilitySlots, setSharedAvailabilitySlots] = useState<TutorAvailabilitySlot[]>([]);
   const [sharedReservations, setSharedReservations] = useState<SharedScheduleReservation[]>([]);
   const [changeRequest, setChangeRequest] = useState<RequestChange>({
     bookingId: demoBookings[0]?.id ?? "",
@@ -387,28 +386,17 @@ export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
     let mounted = true;
     const loadSharedSchedule = async () => {
       try {
-        const [learningAvailabilityResponse, availabilityResponse, occupancyResponse] = await Promise.all([
+        const [learningAvailabilityResponse, occupancyResponse] = await Promise.all([
           fetch("/api/learning?mode=availability", { headers: { Accept: "application/json" } }),
-          fetch("/api/counseling?mode=availability", { headers: { Accept: "application/json" } }),
           fetch("/api/counseling?mode=occupancy", { headers: { Accept: "application/json" } })
         ]);
-        if (!learningAvailabilityResponse.ok || !availabilityResponse.ok || !occupancyResponse.ok) return;
+        if (!learningAvailabilityResponse.ok || !occupancyResponse.ok) return;
         if (!learningAvailabilityResponse.headers.get("content-type")?.includes("application/json")) return;
-        if (!availabilityResponse.headers.get("content-type")?.includes("application/json")) return;
         if (!occupancyResponse.headers.get("content-type")?.includes("application/json")) return;
         const learningAvailabilityBody = await learningAvailabilityResponse.json() as { slots?: TutorAvailabilitySlot[] };
-        const availabilityBody = await availabilityResponse.json() as { slots?: Array<{ id: string; start: string; timezone: string }> };
         const occupancyBody = await occupancyResponse.json() as { reservations?: SharedScheduleReservation[] };
         if (!mounted) return;
         setAvailabilitySlotsBase(learningAvailabilityBody.slots ?? []);
-        setSharedAvailabilitySlots((availabilityBody.slots ?? []).map((slot) => ({
-          id: `SHARED-${slot.id}`,
-          start: slot.start,
-          end: new Date(new Date(slot.start).getTime() + 50 * 60_000).toISOString(),
-          timezone: slot.timezone,
-          deliveryMode: "online",
-          note: "共通オンライン候補枠"
-        })));
         setSharedReservations(occupancyBody.reservations ?? []);
       } catch (error) {
         console.error("Shared schedule lookup failed.", {
@@ -421,14 +409,13 @@ export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
   }, []);
 
   const bookableAvailabilitySlots = useMemo(() => {
-    const combined = [...availabilitySlots, ...sharedAvailabilitySlots];
-    const unique = Array.from(new Map(combined.map((slot) => [`${new Date(slot.start).toISOString()}-${slot.deliveryMode}`, slot])).values());
+    const unique = Array.from(new Map(availabilitySlots.map((slot) => [`${new Date(slot.start).toISOString()}-${slot.deliveryMode}`, slot])).values());
     return unique.filter((slot) => !sharedReservations.some((reservation) => (
       reservation.status === "active"
       && new Date(slot.start).getTime() < new Date(reservation.ends_at).getTime()
       && new Date(slot.end).getTime() > new Date(reservation.starts_at).getTime()
     )));
-  }, [availabilitySlots, sharedAvailabilitySlots, sharedReservations]);
+  }, [availabilitySlots, sharedReservations]);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -2140,7 +2127,7 @@ function TutorAvailabilityPage({
       summary.zoomLink
     ].some((value) => value.toLowerCase().includes(keyword));
   });
-  const recurringEndTimeInvalid = timeToMinutes(recurringForm.endTime) <= timeToMinutes(recurringForm.startTime);
+  const recurringEndTimeInvalid = timeToMinutes(recurringForm.endTime) - timeToMinutes(recurringForm.startTime) < 50;
   const selectedTutorBookingZoomLink = selectedTutorBooking
     ? mergedStudentProfiles.find((profile) => profile.email.toLowerCase() === selectedTutorBooking.studentEmail.toLowerCase())?.zoomLink ?? ""
     : "";
@@ -2441,23 +2428,30 @@ function TutorAvailabilityPage({
   const addRecurringAvailabilitySlots = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!recurringForm.startDate || !recurringForm.startTime || !recurringForm.endTime || recurringForm.weekdays.length === 0) return;
-    if (timeToMinutes(recurringForm.endTime) <= timeToMinutes(recurringForm.startTime)) return;
+    if (timeToMinutes(recurringForm.endTime) - timeToMinutes(recurringForm.startTime) < 50) return;
 
     const startDate = parseDateInput(recurringForm.startDate);
     const weeks = Math.min(12, Math.max(1, recurringForm.weeks || 1));
+    const firstMinute = timeToMinutes(recurringForm.startTime);
+    const lastMinute = timeToMinutes(recurringForm.endTime);
     const nextSlots = Array.from({ length: weeks * 7 }, (_, index) => addDays(startDate, index))
       .filter((date) => recurringForm.weekdays.includes(date.getDay()))
-      .map((date, index): TutorAvailabilitySlot => {
+      .flatMap((date): TutorAvailabilitySlot[] => {
         const dateKey = toInputDateString(date);
         const dayLabel = weekDayLabels.find((day) => day.value === date.getDay())?.label ?? "";
-        return {
-          id: `AV-R-${Date.now()}-${index}`,
-          start: `${dateKey}T${recurringForm.startTime}`,
-          end: `${dateKey}T${recurringForm.endTime}`,
-          timezone: recurringForm.timezone,
-          deliveryMode: recurringForm.deliveryMode,
-          note: recurringForm.note.trim() || `定期予約設定枠（${dayLabel}）`
-        };
+        const slots: TutorAvailabilitySlot[] = [];
+        for (let minute = firstMinute; minute + 50 <= lastMinute; minute += 60) {
+          const start = `${dateKey}T${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+          slots.push({
+            id: `AV-R-${dateKey}-${minute}`,
+            start,
+            end: addMinutesToLocalDateTime(start, 50),
+            timezone: recurringForm.timezone,
+            deliveryMode: recurringForm.deliveryMode,
+            note: recurringForm.note.trim() || `定期予約設定枠（${dayLabel}）`
+          });
+        }
+        return slots;
       });
 
     setAdminBusy(true);
@@ -2892,7 +2886,7 @@ function TutorAvailabilityPage({
           </form>
         ) : (
           <form className="platform-form nested-form" onSubmit={addRecurringAvailabilitySlots}>
-            <p className="platform-note">曜日を選択し、共通の開始時刻と終了時刻を指定して、Student画面の候補枠として登録します。</p>
+            <p className="platform-note">曜日と受付時間帯を指定すると、開始時刻から1時間ごとに50分の候補枠を登録します（例：16:00～19:00 → 16:00～16:50、17:00～17:50、18:00～18:50）。</p>
             <div className="platform-grid three">
               <label>
                 適用開始日
@@ -2938,7 +2932,7 @@ function TutorAvailabilityPage({
               メモ
               <textarea value={recurringForm.note} rows={4} onChange={(event) => setRecurringForm({ ...recurringForm, note: event.target.value })} placeholder="例：毎週同じ時間の定期予約候補" />
             </label>
-            {recurringEndTimeInvalid ? <p className="form-error">終了時刻は開始時刻より後に設定してください。</p> : null}
+            {recurringEndTimeInvalid ? <p className="form-error">終了時刻は開始時刻から50分以上後に設定してください。</p> : null}
             <button className="button primary" type="submit" disabled={recurringEndTimeInvalid || adminBusy}>
               {adminBusy ? "保存中..." : "定期予約枠を追加"}
             </button>

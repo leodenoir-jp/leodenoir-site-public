@@ -67,6 +67,7 @@ test('student booking API authenticates and saves a booking with its calendar re
   const start = new Date(Date.now() + 3 * 86_400_000).toISOString();
   const end = new Date(new Date(start).getTime() + 50 * 60_000).toISOString();
   const writes = [];
+  let learningSlotPublished = true;
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   const call = async (token) => {
     const result = { statusCode: 0, body: null };
@@ -85,7 +86,7 @@ test('student booking API authenticates and saves a booking with its calendar re
       if (url.pathname === '/auth/v1/user') return json({ id: studentId, email: 'student@example.com' });
       if (url.pathname === '/rest/v1/students') return json([{ id: studentId, email: 'student@example.com', name: 'Student' }]);
       if (url.pathname === '/rest/v1/lesson_packages') return json([{ lesson_kind: 'japanese', lesson_menu_id: 'jp-custom-50', purchased_lessons: 3, remaining_lessons: 3 }]);
-      if (url.pathname === '/rest/v1/availability_slots') return json([{ starts_at: start, ends_at: end }]);
+      if (url.pathname === '/rest/v1/availability_slots') return json(learningSlotPublished ? [{ starts_at: start, ends_at: end }] : []);
       if (url.pathname === '/rest/v1/bookings' && options.method === 'POST') {
         writes.push('booking');
         return json([{ id: bookingId, requested_at: new Date().toISOString(), requested_slot: start }], 201);
@@ -101,6 +102,9 @@ test('student booking API authenticates and saves a booking with its calendar re
     const result = await call('test-token');
     assert.equal(result.statusCode, 200);
     assert.equal(result.body.bookings[0].id, bookingId);
+    assert.deepEqual(writes, ['reservation', 'booking']);
+    learningSlotPublished = false;
+    assert.equal((await call('test-token')).statusCode, 409);
     assert.deepEqual(writes, ['reservation', 'booking']);
   } finally {
     globalThis.fetch = originalFetch;

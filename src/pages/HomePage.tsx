@@ -100,7 +100,7 @@ export function HomePage({ route }: { route: Route }) {
         <div className="container cta-band">
           <div>
             <p className="eyebrow">Contact</p>
-            <h2>どのサービスが最適か迷っていますか？まずはお問い合わせください。</h2>
+            <h2>最適なサービスをご提案します。<br />まずは気軽に問い合わせを。</h2>
           </div>
           <a className="button light" href="/contact" onClick={(event) => handleNav(event, "/contact", route.navigate)}>
             お問い合わせへ

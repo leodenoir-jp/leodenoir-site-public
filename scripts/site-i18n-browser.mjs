@@ -61,7 +61,9 @@ try {
   await page.reload();assert.equal(await page.locator('.page-language-options button[aria-pressed="true"]').getAttribute('lang'),'en');
   await page.goto(base+'/');
   assert.equal(await page.locator('.main-nav a[href="/contact"]').innerText(),'Contact');
-  assert.equal(await page.locator('h2').filter({hasText:'どのサービスが最適か迷っていますか？まずはお問い合わせください。'}).count(),1);
+  const contactHeading=page.locator('.cta-band h2');
+  assert.equal(await contactHeading.innerText(),'最適なサービスをご提案します。\nまずは気軽に問い合わせを。');
+  assert.equal(await contactHeading.locator('br').count(),1);
   await context.close();
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({pageViewportLanguageChecks:checked,formChecks:6,languageRetention:true,browserErrors:0}));

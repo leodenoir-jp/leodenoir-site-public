@@ -3562,27 +3562,31 @@ function StudentDashboard({
         <KpiCard label={text.reservedLessons} value={text.lessonCount(packageSummary.reserved)} />
         <KpiCard label={text.purchasedLessons} value={text.lessonCount(packageSummary.purchased)} />
       </div>
-      <section className="platform-card">
-        <h3>{text.bookingTimelineTitle}</h3>
-        {visibleBookings.length > 0 ? (
-          <div className="booking-tile-scroll" aria-label={text.bookingTimelineTitle}>
-            {visibleBookings.map((booking) => (
-              <BookingSummaryTile key={booking.id} booking={booking} language={language} onSelect={setSelectedBooking} />
-            ))}
+      <section className="platform-card student-booking-overview">
+        <div className="student-booking-overview-grid">
+          <div>
+            <h3>{text.bookingCalendarTitle}</h3>
+            <BookingCalendar
+              month={calendarMonth}
+              setMonth={setCalendarMonth}
+              bookings={visibleBookings}
+              onSelectBooking={setSelectedBooking}
+              language={language}
+              dateOnly
+            />
           </div>
-        ) : <p className="platform-muted">{text.noConfirmedBookings}</p>}
+          <div className="student-booking-timeline">
+            <h3>{text.bookingTimelineTitle}</h3>
+            {visibleBookings.length > 0 ? (
+              <div className="booking-tile-scroll" aria-label={text.bookingTimelineTitle}>
+                {visibleBookings.map((booking) => (
+                  <BookingSummaryTile key={booking.id} booking={booking} language={language} onSelect={setSelectedBooking} />
+                ))}
+              </div>
+            ) : <p className="platform-muted">{text.noConfirmedBookings}</p>}
+          </div>
+        </div>
       </section>
-
-      <BookingRequestCard
-        language={language}
-        customer={activeCustomer}
-        studentEmail={studentEmail}
-        blockedStudents={blockedStudents}
-        bookingForm={bookingForm}
-        setBookingForm={setBookingForm}
-        submitBooking={submitBooking}
-        bookingMessage={bookingMessage}
-      />
 
       <section className="platform-card">
         <h3>{text.availabilityTitle}</h3>
@@ -3598,6 +3602,17 @@ function StudentDashboard({
         />
       </section>
 
+      <BookingRequestCard
+        language={language}
+        customer={activeCustomer}
+        studentEmail={studentEmail}
+        blockedStudents={blockedStudents}
+        bookingForm={bookingForm}
+        setBookingForm={setBookingForm}
+        submitBooking={submitBooking}
+        bookingMessage={bookingMessage}
+      />
+
       {isOwner ? (
         <OwnerBlockControls
           blockEmail={blockEmail}
@@ -3607,18 +3622,7 @@ function StudentDashboard({
         />
       ) : null}
 
-      <div className="platform-grid two">
-        <section className="platform-card">
-          <h3>{text.bookingCalendarTitle}</h3>
-          <BookingCalendar
-            month={calendarMonth}
-            setMonth={setCalendarMonth}
-            bookings={visibleBookings}
-            onSelectBooking={setSelectedBooking}
-            language={language}
-          />
-        </section>
-
+      <div>
         <section className="platform-card platform-form">
           <h3>{text.requestPanelTitle}</h3>
           <div className="segmented-control" aria-label={text.requestPanelTitle}>
@@ -3703,7 +3707,8 @@ function BookingCalendar({
   bookings,
   busySlots = [],
   onSelectBooking,
-  language = "ja"
+  language = "ja",
+  dateOnly = false
 }: {
   month: Date;
   setMonth: (month: Date) => void;
@@ -3711,6 +3716,7 @@ function BookingCalendar({
   busySlots?: BusySlot[];
   onSelectBooking: (booking: BookingRecord) => void;
   language?: PlatformLanguage;
+  dateOnly?: boolean;
 }) {
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
@@ -3720,13 +3726,14 @@ function BookingCalendar({
     ...Array.from({ length: firstDay.getDay() }, () => null),
     ...Array.from({ length: lastDay.getDate() }, (_, index) => new Date(year, monthIndex, index + 1))
   ];
+  const bookedDates = dateOnly ? new Set(bookings.map((booking) => toDateKey(new Date(booking.requestedSlot)))) : null;
 
   const moveMonth = (delta: number) => {
     setMonth(new Date(year, monthIndex + delta, 1));
   };
 
   return (
-    <div className="booking-calendar">
+    <div className={`booking-calendar${dateOnly ? " student-date-calendar" : ""}`}>
       <div className="calendar-toolbar">
         <button type="button" onClick={() => moveMonth(-1)} aria-label={getStudentPageCopy(language).previousMonth}>&lt;</button>
         <strong>{formatCalendarMonth(year, monthIndex, language)}</strong>
@@ -3738,6 +3745,14 @@ function BookingCalendar({
       <div className="calendar-grid">
         {cells.map((date, index) => {
           const dateKey = date ? toDateKey(date) : `blank-${index}`;
+          if (dateOnly) {
+            const hasLesson = bookedDates?.has(dateKey) ?? false;
+            return (
+              <div className={`calendar-cell${date ? "" : " blank"}${hasLesson ? " has-lesson" : ""}`} key={dateKey}>
+                {date ? <span className="calendar-date" aria-label={hasLesson ? `${date.getDate()} - ${getStudentPageCopy(language).bookingTimelineTitle}` : undefined}>{date.getDate()}</span> : null}
+              </div>
+            );
+          }
           const dayBusy = date ? getBusySlotsForDate(busySlots, dateKey) : [];
           const dayBookings = date ? bookings
             .filter((booking) => toDateKey(new Date(booking.requestedSlot)) === dateKey)

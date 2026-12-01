@@ -62,6 +62,7 @@ try {
   await page.goto(base+'/');
   assert.equal(await page.locator('.main-nav a[href="/contact"]').innerText(),'Contact');
   const contactHeading=page.locator('.cta-band h2');
+  assert.deepEqual(await page.locator('main > section').evaluateAll(sections=>sections.map(section=>section.querySelector('.eyebrow')?.textContent)),['Official Site','About','Contact','Entrances','Featured Services','Site Guide']);
   assert.equal(await contactHeading.innerText(),'最適なサービスを提案します。\nまずは気軽に問い合わせを。');
   assert.equal(await contactHeading.locator('br').count(),1);
   await context.close();

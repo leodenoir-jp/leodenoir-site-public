@@ -61,6 +61,18 @@ export function HomePage({ route }: { route: Route }) {
         </div>
       </section>
 
+      <section className="section dark-band">
+        <div className="container cta-band">
+          <div>
+            <p className="eyebrow">Contact</p>
+            <h2>最適なサービスを提案します。<br />まずは気軽に問い合わせを。</h2>
+          </div>
+          <a className="button light" href="/contact" onClick={(event) => handleNav(event, "/contact", route.navigate)}>
+            お問い合わせへ
+          </a>
+        </div>
+      </section>
+
       <section className="section muted">
         <div className="container">
           <SectionHeader eyebrow="Entrances" title="主要事業および活動" description="法人向け支援から個人向け相談まで、個人の成長と組織変革を一気通貫で支えるサービスを展開しています。" />
@@ -93,18 +105,6 @@ export function HomePage({ route }: { route: Route }) {
               すべてのサービスを見る
             </a>
           </div>
-        </div>
-      </section>
-
-      <section className="section dark-band">
-        <div className="container cta-band">
-          <div>
-            <p className="eyebrow">Contact</p>
-            <h2>最適なサービスを提案します。<br />まずは気軽に問い合わせを。</h2>
-          </div>
-          <a className="button light" href="/contact" onClick={(event) => handleNav(event, "/contact", route.navigate)}>
-            お問い合わせへ
-          </a>
         </div>
       </section>
 

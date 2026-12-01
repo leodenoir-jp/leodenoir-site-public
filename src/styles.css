@@ -116,6 +116,29 @@ textarea {
   gap: 6px;
 }
 
+.site-language-select {
+  flex: 0 0 auto;
+  max-width: 150px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+html[lang="en"] .header-inner,
+html[lang="zh-Hant"] .header-inner { flex-wrap: wrap; padding-block: 10px; }
+html[lang="en"] .career-plan-price { flex-wrap: wrap; }
+html[lang="en"] .career-plan-facts > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.career-plan h3, .career-plan-facts dd, .career-plan-cta, .detail-main, .contact-form label { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .header-inner { flex-wrap: wrap; gap: 10px; padding-block: 10px; }
+  .header-inner .main-nav { order: 3; flex: 1 0 100%; justify-content: flex-start; }
+  .site-language-select { margin-left: auto; }
+}
+
 .main-nav a {
   border: 1px solid transparent;
   border-radius: var(--radius);

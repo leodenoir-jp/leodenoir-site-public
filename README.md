@@ -23,6 +23,18 @@ pnpm run dev
 
 ## ビルド
 
+About Me・Services一覧／詳細・Contactは日本語、英語、繁体字に対応しています。
+ヘッダーの表示言語はLearningと同じ `ldn-platform-language` に保存します。
+サービス本文の翻訳は `src/data/servicesLocalized.ts`、About Meは
+`src/data/aboutLocalized.ts`、共通UIは `src/data/siteUi.ts`、メール鑑定の条件は
+`src/data/tarotTermsLocalized.ts` で管理します。価格や条件を変更する際は3言語を揃えてください。
+予約ページとLegal本文の翻訳は今回の対象外です。Contactのサービス識別値は日本語を維持し、表示言語を別項目で送信します。
+
+`pnpm run test:site-i18n` で翻訳網羅性を検証できます。PlaywrightとChromeを利用できる環境では
+`node scripts/site-i18n-browser.mjs` でPC／モバイル・3言語の表示と模擬フォーム送信を検証できます。
+必要に応じて `PLAYWRIGHT_PACKAGE_PATH` にPlaywrightのpackage.jsonの絶対パス、
+`SITE_TEST_URL` に起動済みのテスト用サーバーを指定します。フォーム通信はモックし、メールは送信しません。
+
 ```bash
 pnpm run build
 ```

@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { LanguageSelect, choose, useSiteLanguage } from "../lib/siteLanguage";
+import { useSiteText } from "../data/siteUi";
 import type { MouseEvent, ReactNode } from "react";
 import type { Route } from "../App";
 import { siteConfig } from "../data/site";
@@ -8,21 +11,25 @@ type LayoutProps = {
 };
 
 export function Layout({ children, route }: LayoutProps) {
+  const t = useSiteText();
+  const { language } = useSiteLanguage();
+  const multilingual = route.path === "/about" || route.path.startsWith("/services") || route.path === "/contact";
+  useEffect(() => { document.documentElement.lang = multilingual || route.path.startsWith("/learning") ? language : "ja"; }, [language, route.path, multilingual]);
   return (
     <>
       <a className="skip-link" href="#main-content">
-        本文へ移動
+        {t("本文へ移動")}
       </a>
       <header className="site-header">
         <div className="header-inner">
-          <a className="brand-mark" href="/" onClick={(event) => handleNav(event, "/", route.navigate)} aria-label="TOPへ移動">
+          <a className="brand-mark" href="/" onClick={(event) => handleNav(event, "/", route.navigate)} aria-label={t("TOPへ移動")}>
             <img className="brand-logo" src={siteConfig.logoPath} alt="" />
             <span>
               <strong>{siteConfig.brandName}</strong>
               <small>{siteConfig.organization}</small>
             </span>
           </a>
-          <nav className="main-nav" aria-label="メインナビゲーション">
+          <nav className="main-nav" aria-label={t("メインナビゲーション")}>
             {siteConfig.navItems.map((item) => (
               <a
                 key={item.href}
@@ -30,10 +37,11 @@ export function Layout({ children, route }: LayoutProps) {
                 className={isActive(route.path, item.href) ? "active" : ""}
                 onClick={(event) => handleNav(event, item.href, route.navigate)}
               >
-                {item.label}
+                {t(item.label)}
               </a>
             ))}
           </nav>
+          {multilingual ? <LanguageSelect /> : null}
         </div>
       </header>
       <main id="main-content">{children}</main>
@@ -43,6 +51,8 @@ export function Layout({ children, route }: LayoutProps) {
 }
 
 function Footer({ route }: { route: Route }) {
+  const t = useSiteText();
+  const { language } = useSiteLanguage();
   const menu = [
     ...siteConfig.navItems.filter((item) => item.href !== "/contact"),
     { label: "プライバシーポリシー", href: "/privacy" },
@@ -57,8 +67,8 @@ function Footer({ route }: { route: Route }) {
             <img src={siteConfig.logoPath} alt="" />
             <p className="footer-brand">{siteConfig.officialName}</p>
           </div>
-          <p>{siteConfig.description}</p>
-          <p className="footer-meta">運営者：{siteConfig.operator}</p>
+          <p>{choose(language, siteConfig.description, "The official home of Leo de Noir / Workaholic Owl: dialogue, education, practical support and creative work, helping individuals and organizations take the lead in their own lives and work.", "Leo de Noir / Workaholic Owl官方網站，透過對話、教育、實務支持與創作，陪伴個人與組織掌握人生及工作的方向。")}</p>
+          <p className="footer-meta">{choose(language, "運営者：", "Operator: ", "經營者：")}{siteConfig.operator}</p>
           <p className="footer-meta">
             <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
           </p>
@@ -69,7 +79,7 @@ function Footer({ route }: { route: Route }) {
             {menu.map((item) => (
               <li key={item.href}>
                 <a href={item.href} onClick={(event) => handleNav(event, item.href, route.navigate)}>
-                  {item.label}
+                  {t(item.label)}
                 </a>
               </li>
             ))}
@@ -79,7 +89,7 @@ function Footer({ route }: { route: Route }) {
           <h2>Contact</h2>
           <p>
             <a href="/contact" onClick={(event) => handleNav(event, "/contact", route.navigate)}>
-              お問い合わせフォーム
+              {t("お問い合わせフォーム")}
             </a>
           </p>
         </section>

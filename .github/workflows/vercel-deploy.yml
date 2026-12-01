@@ -37,6 +37,9 @@ jobs:
       - name: Test learner registration and credit integrity
         run: pnpm run test:learning-db
 
+      - name: Test service page translations
+        run: pnpm run test:site-i18n
+
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 

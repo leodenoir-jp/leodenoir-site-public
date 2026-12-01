@@ -3,8 +3,12 @@ import { handleNav } from "../components/Layout";
 import { SectionHeader } from "../components/SectionHeader";
 import { Seo } from "../components/Seo";
 import { siteConfig } from "../data/site";
+import { useSiteLanguage } from "../lib/siteLanguage";
+import { LocalizedAbout } from "../components/LocalizedAbout";
 
 export function AboutPage({ route }: { route: Route }) {
+  const { language } = useSiteLanguage();
+  if (language !== "ja") return <LocalizedAbout route={route} language={language} />;
   return (
     <>
       <Seo title="About Me" description="Leo de Noir / Workaholic Owl の運営者、活動領域、理念を紹介します。" />

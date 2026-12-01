@@ -530,6 +530,7 @@ export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
   const handleLanguageChange = (nextLanguage: PlatformLanguage) => {
     setLanguage(nextLanguage);
     window.localStorage.setItem(storageKey, nextLanguage);
+    window.dispatchEvent(new CustomEvent("ldn-language", { detail: nextLanguage }));
   };
 
   const setAvailabilitySlots = (nextSlots: TutorAvailabilitySlot[] | ((current: TutorAvailabilitySlot[]) => TutorAvailabilitySlot[])) => {

@@ -54,7 +54,7 @@ export function CalendarDayEntries({
   );
 }
 
-export function AvailabilityCalendarLegend({ language = "ja" }: { language?: keyof typeof copy }) {
+export function AvailabilityCalendarLegend({ language = "ja", showBooked = true }: { language?: keyof typeof copy; showBooked?: boolean }) {
   const labels = {
     ja: { available: "予約可能", booked: "予約済" },
     en: { available: "Available", booked: "Booked" },
@@ -64,7 +64,7 @@ export function AvailabilityCalendarLegend({ language = "ja" }: { language?: key
   return (
     <div className="availability-calendar-legend" aria-label={language === "ja" ? "カレンダー凡例" : "Calendar legend"}>
       <span><i className="available" />{labels.available}</span>
-      <span><i className="booked" />{labels.booked}</span>
+      {showBooked ? <span><i className="booked" />{labels.booked}</span> : null}
     </div>
   );
 }

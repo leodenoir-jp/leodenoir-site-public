@@ -804,7 +804,6 @@ export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
               submitChangeRequest={submitChangeRequest}
               bookingMessage={bookingMessage}
               availabilitySlots={bookableAvailabilitySlots}
-              busySlots={sharedReservations.filter((item) => item.status === "active").map((item) => ({ start: item.starts_at, end: item.ends_at }))}
               supabaseAvailable={supabaseAvailable}
               authStatus={authStatus}
               authStatusMessage={authStatusMessage}
@@ -3223,7 +3222,6 @@ function StudentDashboard({
   studentProfiles,
   setStudentProfiles,
   availabilitySlots,
-  busySlots,
   studentEmail,
   setStudentEmail,
   blockedStudents,
@@ -3245,7 +3243,6 @@ function StudentDashboard({
   studentProfiles: StudentProfile[];
   setStudentProfiles: (profiles: StudentProfile[]) => void;
   availabilitySlots: TutorAvailabilitySlot[];
-  busySlots: BusySlot[];
   studentEmail: string;
   setStudentEmail: (email: string) => void;
   blockedStudents: string[];
@@ -3588,6 +3585,64 @@ function StudentDashboard({
         </div>
       </section>
 
+      <section className="platform-card platform-form">
+        <h3>{text.requestPanelTitle}</h3>
+        <div className="segmented-control" aria-label={text.requestPanelTitle}>
+          <button className={studentRequestTab === "change" ? "active" : ""} type="button" onClick={() => setStudentRequestTab("change")}>
+            {text.changeTab}
+          </button>
+          <button className={studentRequestTab === "contact" ? "active" : ""} type="button" onClick={() => setStudentRequestTab("contact")}>
+            {text.contactTab}
+          </button>
+        </div>
+        {studentRequestTab === "change" ? (
+          <form className="platform-form nested-form" onSubmit={submitChangeRequest}>
+            <p className="platform-muted">{text.changeLead}</p>
+            {bookingMessage ? <p className="form-success">{bookingMessage}</p> : null}
+            <label>
+              {text.requestType}
+              <select value={changeRequest.type} onChange={(event) => setChangeRequest({ ...changeRequest, type: event.target.value as RequestChange["type"] })}>
+                <option value="reschedule_requested">{text.reschedule}</option>
+                <option value="cancel_requested">{text.cancel}</option>
+              </select>
+            </label>
+            <label>
+              {text.targetBooking}
+              <select value={changeRequest.bookingId} onChange={(event) => setChangeRequest({ ...changeRequest, bookingId: event.target.value })}>
+                {visibleBookings.map((booking) => (
+                  <option key={booking.id} value={booking.id}>
+                    {booking.id} / {formatDateTime(booking.requestedSlot)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {text.reasonRequired}
+              <textarea value={changeRequest.reason} rows={3} onChange={(event) => setChangeRequest({ ...changeRequest, reason: event.target.value })} required />
+            </label>
+            <button className="button primary" type="submit" disabled={visibleBookings.length === 0}>
+              {text.changeSubmit}
+            </button>
+          </form>
+        ) : (
+          <form className="platform-form nested-form" onSubmit={submitStudentContact}>
+            <p className="platform-muted">{text.contactLead}</p>
+            {contactMessage ? <p className={contactMessage === text.contactSuccess ? "form-success" : "form-error"}>{contactMessage}</p> : null}
+            <label>
+              {text.contactSubject}
+              <input value={contactForm.subject} onChange={(event) => setContactForm({ ...contactForm, subject: event.target.value })} />
+            </label>
+            <label>
+              {text.contactBody}
+              <textarea value={contactForm.message} rows={3} onChange={(event) => setContactForm({ ...contactForm, message: event.target.value })} required />
+            </label>
+            <button className="button primary" type="submit" disabled={contactSubmitting}>
+              {contactSubmitting ? text.contactSending : text.contactSubmit}
+            </button>
+          </form>
+        )}
+      </section>
+
       <section className="platform-card">
         <h3>{text.availabilityTitle}</h3>
         <p className="platform-muted">{text.availabilityLead}</p>
@@ -3595,7 +3650,7 @@ function StudentDashboard({
           month={availabilityMonth}
           setMonth={setAvailabilityMonth}
           slots={openAvailabilitySlots}
-          busySlots={busySlots}
+          showBookedLegend={false}
           selectedSlotIds={bookingForm.requestedSlots.map((slot) => slot.id)}
           onSelectSlot={toggleAvailabilitySlot}
           language={language}
@@ -3621,66 +3676,6 @@ function StudentDashboard({
           setBlockedStudents={setBlockedStudents}
         />
       ) : null}
-
-      <div>
-        <section className="platform-card platform-form">
-          <h3>{text.requestPanelTitle}</h3>
-          <div className="segmented-control" aria-label={text.requestPanelTitle}>
-            <button className={studentRequestTab === "change" ? "active" : ""} type="button" onClick={() => setStudentRequestTab("change")}>
-              {text.changeTab}
-            </button>
-            <button className={studentRequestTab === "contact" ? "active" : ""} type="button" onClick={() => setStudentRequestTab("contact")}>
-              {text.contactTab}
-            </button>
-          </div>
-          {studentRequestTab === "change" ? (
-            <form className="platform-form nested-form" onSubmit={submitChangeRequest}>
-              <p className="platform-muted">{text.changeLead}</p>
-              {bookingMessage ? <p className="form-success">{bookingMessage}</p> : null}
-              <label>
-                {text.requestType}
-                <select value={changeRequest.type} onChange={(event) => setChangeRequest({ ...changeRequest, type: event.target.value as RequestChange["type"] })}>
-                  <option value="reschedule_requested">{text.reschedule}</option>
-                  <option value="cancel_requested">{text.cancel}</option>
-                </select>
-              </label>
-              <label>
-                {text.targetBooking}
-                <select value={changeRequest.bookingId} onChange={(event) => setChangeRequest({ ...changeRequest, bookingId: event.target.value })}>
-                  {visibleBookings.map((booking) => (
-                    <option key={booking.id} value={booking.id}>
-                      {booking.id} / {formatDateTime(booking.requestedSlot)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {text.reasonRequired}
-                <textarea value={changeRequest.reason} rows={5} onChange={(event) => setChangeRequest({ ...changeRequest, reason: event.target.value })} required />
-              </label>
-              <button className="button primary" type="submit" disabled={visibleBookings.length === 0}>
-                {text.changeSubmit}
-              </button>
-            </form>
-          ) : (
-            <form className="platform-form nested-form" onSubmit={submitStudentContact}>
-              <p className="platform-muted">{text.contactLead}</p>
-              {contactMessage ? <p className={contactMessage === text.contactSuccess ? "form-success" : "form-error"}>{contactMessage}</p> : null}
-              <label>
-                {text.contactSubject}
-                <input value={contactForm.subject} onChange={(event) => setContactForm({ ...contactForm, subject: event.target.value })} />
-              </label>
-              <label>
-                {text.contactBody}
-                <textarea value={contactForm.message} rows={6} onChange={(event) => setContactForm({ ...contactForm, message: event.target.value })} required />
-              </label>
-              <button className="button primary" type="submit" disabled={contactSubmitting}>
-                {contactSubmitting ? text.contactSending : text.contactSubmit}
-              </button>
-            </form>
-          )}
-        </section>
-      </div>
 
       {selectedBooking ? (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Lesson notes">
@@ -3819,6 +3814,7 @@ function AvailabilityCalendar({
   setMonth,
   slots,
   busySlots = [],
+  showBookedLegend = true,
   selectedSlotIds = [],
   onSelectSlot,
   disabledSlotId = "",
@@ -3829,6 +3825,7 @@ function AvailabilityCalendar({
   setMonth: (month: Date) => void;
   slots: TutorAvailabilitySlot[];
   busySlots?: BusySlot[];
+  showBookedLegend?: boolean;
   selectedSlotIds?: string[];
   onSelectSlot?: (slot: TutorAvailabilitySlot) => void;
   disabledSlotId?: string;
@@ -3855,7 +3852,7 @@ function AvailabilityCalendar({
         <strong>{formatCalendarMonth(year, monthIndex, language)}</strong>
         <button type="button" onClick={() => moveMonth(1)} aria-label={getStudentPageCopy(language).nextMonth}>&gt;</button>
       </div>
-      <AvailabilityCalendarLegend language={language} />
+      <AvailabilityCalendarLegend language={language} showBooked={showBookedLegend} />
       <div className="calendar-weekdays">
         {getWeekdayNames(language).map((day) => <span key={day}>{day}</span>)}
       </div>

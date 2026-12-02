@@ -19,13 +19,14 @@ export const paymentPricingConfig = {
 export function getPaymentPricingBreakdown(
   basePrice: number,
   paymentMethod: PaymentMethod,
-  currency: PaymentCurrency
+  currency: PaymentCurrency,
+  pricingReferenceRate = paymentPricingConfig.variableProcessingRates[paymentPricingConfig.pricingReferenceMethod]
 ) {
   return createPaymentPricingBreakdown({
     basePrice,
     paymentMethod,
     variableProcessingRate: paymentPricingConfig.variableProcessingRates[paymentMethod],
-    pricingReferenceRate: paymentPricingConfig.variableProcessingRates[paymentPricingConfig.pricingReferenceMethod],
+    pricingReferenceRate,
     currency
   });
 }

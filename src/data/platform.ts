@@ -48,6 +48,7 @@ export type LessonMenu = {
   description: string;
   currency: "USD" | "JPY";
   unitPrice: number;
+  pricingReferenceRate?: number;
   unitMinutes: number;
   durations: number[];
   purchaseCounts: number[];
@@ -440,7 +441,8 @@ export const englishPronunciationMenus: LessonMenu[] = [
     name: "1レッスン",
     description: "",
     currency: "JPY",
-    unitPrice: 5000,
+    unitPrice: 5600,
+    pricingReferenceRate: 0,
     unitMinutes: 50,
     durations: [50],
     purchaseCounts: [1]
@@ -451,7 +453,8 @@ export const englishPronunciationMenus: LessonMenu[] = [
     name: "5レッスン",
     description: "",
     currency: "JPY",
-    unitPrice: 4800,
+    unitPrice: 5500,
+    pricingReferenceRate: 0,
     unitMinutes: 50,
     durations: [50],
     purchaseCounts: [5]
@@ -462,7 +465,8 @@ export const englishPronunciationMenus: LessonMenu[] = [
     name: "10レッスン",
     description: "",
     currency: "JPY",
-    unitPrice: 4500,
+    unitPrice: 5200,
+    pricingReferenceRate: 0,
     unitMinutes: 50,
     durations: [50],
     purchaseCounts: [10]

@@ -21,7 +21,7 @@ async function load(entry, define = {}) {
 
 const { isPayPalPaymentLink, isPaymentCurrencySupported } = await load("shared/paymentMethods.ts");
 const { getPaymentPricingBreakdown } = await load("src/config/paymentPricing.ts", { "import.meta.env": "{}" });
-const { japaneseLessonMenus } = await load("src/data/platform.ts");
+const { japaneseLessonMenus, englishPronunciationMenus } = await load("src/data/platform.ts");
 const { tutorBankOfferEmail } = await load("shared/tutorBankOffer.ts");
 
 test("tutor bank offers quote the negotiated amount in the chosen currency and escape the instructions", () => {
@@ -92,4 +92,21 @@ test("Japanese lessons use the requested 38 USD rate with six courses excluded",
   assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[0].unitPrice, "PayPay", "USD").finalCustomerPrice, 40);
   assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[1].unitPrice, "PayPay", "USD").finalCustomerPrice, 32);
   assert.equal(getPaymentPricingBreakdown(40, "PayPay", "USD").finalCustomerPrice, 42);
+});
+
+test("English pronunciation coaching charges the stated JPY package rates without PayPal adjustment", () => {
+  const expected = { "en-single": [1, 5600], "en-five": [5, 5500], "en-ten": [10, 5200] };
+  for (const menu of englishPronunciationMenus) {
+    if (menu.id === "en-trial") {
+      assert.equal(menu.unitPrice, 2500);
+      continue;
+    }
+    const [quantity, unitPrice] = expected[menu.id];
+    assert.equal(menu.unitPrice, unitPrice);
+    assert.deepEqual(menu.purchaseCounts, [quantity]);
+    const total = unitPrice * quantity;
+    const pricing = getPaymentPricingBreakdown(total, "PayPay", "JPY", menu.pricingReferenceRate);
+    assert.equal(pricing.pricingReferenceRate, 0);
+    assert.equal(pricing.finalCustomerPrice, total);
+  }
 });

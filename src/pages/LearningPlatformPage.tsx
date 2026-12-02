@@ -1407,7 +1407,7 @@ function PurchaseDialog({
     bookingForm.lessonCount,
     bookingForm.deliveryMode === "inPerson" ? 1.8 : 1
   );
-  const pricingBreakdown = getPaymentPricingBreakdown(basePurchaseAmount, paymentMethod, selectedMenu.currency);
+  const pricingBreakdown = getPaymentPricingBreakdown(basePurchaseAmount, paymentMethod, selectedMenu.currency, selectedMenu.pricingReferenceRate);
   const totalPurchaseAmount = pricingBreakdown.finalCustomerPrice;
   const totalAmountLabel = formatPaymentMoney(totalPurchaseAmount, selectedMenu.currency);
   const totalPriceSummary = `${totalAmountLabel} / ${bookingForm.durationMinutes}分 x ${bookingForm.lessonCount}回`;
@@ -5036,7 +5036,7 @@ function groupMenusByCategory<T extends { category: string }>(menus: T[]) {
 function buildPriceSummary(menu: LessonMenu, deliveryMode: DeliveryMode, durationMinutes: number, lessonCount: number) {
   const multiplier = deliveryMode === "inPerson" ? 1.8 : 1;
   const baseTotal = calculateTotal(menu, durationMinutes, lessonCount, multiplier);
-  const sellingPrice = getPaymentPricingBreakdown(baseTotal, "PayPay", menu.currency).finalCustomerPrice;
+  const sellingPrice = getPaymentPricingBreakdown(baseTotal, "PayPay", menu.currency, menu.pricingReferenceRate).finalCustomerPrice;
   return `${formatPaymentMoney(sellingPrice, menu.currency)} / ${durationMinutes}分 x ${lessonCount}回`;
 }
 
@@ -5045,7 +5045,7 @@ function calculateTotal(menu: LessonMenu, durationMinutes: number, lessonCount: 
 }
 
 function formatUnitPrice(menu: LessonMenu, multiplier = 1) {
-  const sellingPrice = getPaymentPricingBreakdown(menu.unitPrice * multiplier, "PayPay", menu.currency).finalCustomerPrice;
+  const sellingPrice = getPaymentPricingBreakdown(menu.unitPrice * multiplier, "PayPay", menu.currency, menu.pricingReferenceRate).finalCustomerPrice;
   return `${formatPaymentMoney(sellingPrice, menu.currency)} / ${menu.unitMinutes}min.`;
 }
 

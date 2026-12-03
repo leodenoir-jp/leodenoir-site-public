@@ -2092,6 +2092,7 @@ function TutorAvailabilityPage({
     && isPastBooking(booking.requestedSlot)
     && !isLessonNoteAutoCompleted(booking.requestedSlot)
     && !booking.lessonNoteSent
+    && booking.studentEmail.toLowerCase() !== "yukei.biz555@gmail.com"
   ));
   const adminStudentProfiles: StudentProfile[] = adminStudents.map((student) => ({
     studentId: student.student_id,

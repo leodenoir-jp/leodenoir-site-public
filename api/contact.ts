@@ -1,4 +1,4 @@
-import { learningEmail } from "../shared/learningEmail.js";
+import { learningEmail, lessonNoteEmail } from "../shared/learningEmail.js";
 
 type ContactRequest = {
   method?: string;
@@ -26,6 +26,7 @@ type ContactPayload = {
   copyToRequester?: unknown;
   copySubject?: unknown;
   copyMessage?: unknown;
+  lessonNoteDetails?: unknown;
   recipientGroup?: unknown;
   displayLanguage?: unknown;
 };
@@ -143,6 +144,9 @@ export default async function handler(req: ContactRequest, res: ContactResponse)
   const copyToRequester = toBoolean(body.copyToRequester);
   const copySubject = toText(body.copySubject);
   const copyMessage = toText(body.copyMessage);
+  const noteDetails = body.lessonNoteDetails && typeof body.lessonNoteDetails === "object"
+    ? body.lessonNoteDetails as Record<string, unknown>
+    : null;
   const recipientGroup = toText(body.recipientGroup);
   const displayLanguage = formatDisplayLanguage(toText(body.displayLanguage));
   const contactToEmail = process.env.CONTACT_TO_EMAIL || process.env.LEARNING_TUTOR_TO_EMAIL || defaultContactEmail;
@@ -234,7 +238,15 @@ export default async function handler(req: ContactRequest, res: ContactResponse)
           replyTo: recipientEmail,
           subject: copySubject || subject,
           text: requesterText,
-          html: recipientGroup === "purchase"
+          html: inquiryType === "Learningレッスンノート" && noteDetails
+            ? lessonNoteEmail({
+                studentName: name,
+                bookingId: toText(noteDetails.bookingId),
+                lessonName: toText(noteDetails.lessonName),
+                dateTime: toText(noteDetails.dateTime),
+                note: toText(noteDetails.note)
+              })
+            : recipientGroup === "purchase"
             ? learningEmail(`<p>${escapeHtml(requesterText).replace(/\n/g, "<br />")}</p>`)
             : renderEmailHtml(`<p>${escapeHtml(requesterText).replace(/\n/g, "<br />")}</p>`)
         });

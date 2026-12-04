@@ -218,6 +218,12 @@ type PlatformNotification = {
   copyToRequester?: boolean;
   copySubject?: string;
   copyMessage?: string;
+  lessonNoteDetails?: {
+    bookingId: string;
+    lessonName: string;
+    dateTime: string;
+    note: string;
+  };
   recipientGroup?: "default" | "purchase" | "learningTutor";
   displayLanguage?: PlatformLanguage;
 };
@@ -231,6 +237,7 @@ async function sendPlatformNotification({
   copyToRequester,
   copySubject,
   copyMessage,
+  lessonNoteDetails,
   recipientGroup,
   displayLanguage
 }: PlatformNotification) {
@@ -251,6 +258,7 @@ async function sendPlatformNotification({
         copyToRequester,
         copySubject,
         copyMessage,
+        lessonNoteDetails,
         recipientGroup,
         displayLanguage
       })
@@ -2349,19 +2357,36 @@ function TutorAvailabilityPage({
     if (!note) return;
     setLessonNoteMessages({ ...lessonNoteMessages, [booking.id]: `送信中: ${booking.studentEmail}` });
 
+    const lessonName = formatLessonKind(booking.lessonKind, "ja");
+    const dateTime = `${formatDateTime(booking.requestedSlot)} (${booking.timezone})`;
+
     const sent = await sendPlatformNotification({
       name: booking.student,
       email: booking.studentEmail,
       inquiryType: "Learningレッスンノート",
       subject: "レッスンノートをお送りします",
       copyToRequester: true,
+      copyMessage: [
+        `${booking.student} 様`,
+        "",
+        "レッスンノートをお送りします。",
+        `レッスン: ${lessonName}`,
+        `日時: ${dateTime}`,
+        "",
+        "今回のレッスンノート:",
+        note,
+        "",
+        `予約ID: ${booking.id}`,
+        "Leo de Noir Learning"
+      ].join("\n"),
+      lessonNoteDetails: { bookingId: booking.id, lessonName, dateTime, note },
       displayLanguage: language,
       message: [
         "レッスンノートをお送りします。",
         "",
         `予約ID: ${booking.id}`,
-        `レッスン: ${formatLessonKind(booking.lessonKind, "ja")}`,
-        `日時: ${formatDateTime(booking.requestedSlot)} (${booking.timezone})`,
+        `レッスン: ${lessonName}`,
+        `日時: ${dateTime}`,
         "",
         "レッスンノート:",
         note

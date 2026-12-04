@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { lessonNoteEmail } from "../shared/learningEmail.ts";
+import { lessonNoteEmail, lessonNoteSubject, lessonNoteText } from "../shared/learningEmail.ts";
 
 const require = createRequire(import.meta.url);
 const { build } = createRequire(require.resolve("vite/package.json"))("esbuild");
@@ -19,36 +19,50 @@ async function loadContactHandler() {
   return module.exports.default;
 }
 
-test("lesson note email keeps lesson details and line breaks readable", () => {
-  const html = lessonNoteEmail({
-    studentName: "Emma",
-    bookingId: "BR-123",
-    lessonName: "1on1日本語レッスン / 日常会話",
-    dateTime: "2026/12/04 10:00 JST",
-    note: "今日の表現\n次回までに練習"
-  });
+for (const [language, title, nameLabel, noteLabel] of [
+  ["ja", "レッスンノート", "生徒名", "今回のレッスンノート"],
+  ["en", "Lesson Notes", "Student name", "Lesson notes"],
+  ["zh-Hant", "課堂筆記", "學生姓名", "本次課堂筆記"]
+]) {
+  test(`${language} lesson note email shows student details without a booking ID or introduction`, () => {
+    const details = {
+      studentName: "Emma",
+      studentId: "STU-123",
+      lessonName: "1on1 Japanese Lesson",
+      dateTime: "2026/12/04 10:00 JST",
+      note: "First line\nSecond line",
+      language
+    };
+    const html = lessonNoteEmail(details);
+    const plainText = lessonNoteText(details);
 
-  assert.match(html, /<html lang="ja">/);
-  assert.match(html, /font-family:'Yu Gothic'/);
-  assert.match(html, /Emma 様/);
-  assert.match(html, /1on1日本語レッスン \/ 日常会話/);
-  assert.match(html, /2026\/12\/04 10:00 JST/);
-  assert.match(html, /今日の表現<br \/>次回までに練習/);
-  assert.match(html, /BR-123/);
-  assert.doesNotMatch(html, /<input|<form|<script/);
-});
+    assert.match(html, new RegExp(`<html lang="${language}">`));
+    assert.match(html, /font-family:'Yu Gothic'/);
+    assert.ok(html.includes(title) && html.includes(nameLabel) && html.includes(noteLabel));
+    assert.match(html, /Student ID/);
+    assert.match(html, /STU-123/);
+    assert.match(html, /First line<br \/>Second line/);
+    assert.ok(plainText.includes(`${nameLabel}: Emma`));
+    assert.ok(plainText.includes("Student ID: STU-123"));
+    assert.ok(plainText.includes("First line\nSecond line"));
+    assert.ok(lessonNoteSubject(language).length > 0);
+    assert.doesNotMatch(html, /予約ID|Booking ID|レッスンノートをお送りします。|<input|<form|<script/);
+    assert.doesNotMatch(plainText, /予約ID|Booking ID|レッスンノートをお送りします。/);
+  });
+}
 
 test("lesson note email escapes user-provided text", () => {
   const html = lessonNoteEmail({
     studentName: "<Emma>",
-    bookingId: 'BR-"1"',
+    studentId: 'STU-"1"',
     lessonName: "A & B",
     dateTime: "10:00 <JST>",
-    note: '<script>alert("x")</script>\r\nQ&A'
+    note: '<script>alert("x")</script>\r\nQ&A',
+    language: "en"
   });
 
-  assert.match(html, /&lt;Emma&gt; 様/);
-  assert.match(html, /BR-&quot;1&quot;/);
+  assert.match(html, /&lt;Emma&gt;/);
+  assert.match(html, /STU-&quot;1&quot;/);
   assert.match(html, /A &amp; B/);
   assert.match(html, /10:00 &lt;JST&gt;/);
   assert.match(html, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;<br \/>Q&amp;A/);
@@ -82,9 +96,10 @@ test("contact API applies the lesson note design only to the student copy", asyn
         inquiryType: "Learningレッスンノート",
         message: "講師側の通知",
         copyToRequester: true,
-        copyMessage: "Emma 様\n\nノート本文",
+        copyMessage: "Legacy text should be replaced",
+        displayLanguage: "zh-Hant",
         lessonNoteDetails: {
-          bookingId: "BR-123",
+          studentId: "STU-123",
           lessonName: "日常会話",
           dateTime: "2026/12/04 10:00 JST",
           note: "ノート本文"
@@ -103,10 +118,15 @@ test("contact API applies the lesson note design only to the student copy", asyn
     assert.equal(sent[0].to, "owner@example.com");
     assert.match(sent[0].html, /講師側の通知/);
     assert.equal(sent[1].to, "emma@example.com");
-    assert.match(sent[1].html, /今回のレッスンノート/);
+    assert.equal(sent[1].subject, "Leo de Noir Learning 課堂筆記");
+    assert.match(sent[1].html, /本次課堂筆記/);
     assert.match(sent[1].html, /ノート本文/);
+    assert.match(sent[1].html, /Student ID/);
+    assert.match(sent[1].html, /STU-123/);
     assert.doesNotMatch(sent[1].html, /講師側の通知|公式サイトから通知がありました/);
-    assert.equal(sent[1].text, "Emma 様\n\nノート本文");
+    assert.match(sent[1].text, /學生姓名: Emma/);
+    assert.match(sent[1].text, /Student ID: STU-123/);
+    assert.doesNotMatch(sent[1].text, /Legacy text|予約ID/);
   } finally {
     globalThis.fetch = originalFetch;
     for (const [key, value] of Object.entries(originalEnv)) {

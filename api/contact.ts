@@ -1,4 +1,4 @@
-import { learningEmail, lessonNoteEmail } from "../shared/learningEmail.js";
+import { learningEmail, lessonNoteEmail, lessonNoteSubject, lessonNoteText, type LessonNoteEmailLanguage } from "../shared/learningEmail.js";
 
 type ContactRequest = {
   method?: string;
@@ -148,7 +148,19 @@ export default async function handler(req: ContactRequest, res: ContactResponse)
     ? body.lessonNoteDetails as Record<string, unknown>
     : null;
   const recipientGroup = toText(body.recipientGroup);
-  const displayLanguage = formatDisplayLanguage(toText(body.displayLanguage));
+  const requestedLanguage = toText(body.displayLanguage);
+  const displayLanguage = formatDisplayLanguage(requestedLanguage);
+  const lessonNoteLanguage: LessonNoteEmailLanguage = requestedLanguage === "en" || requestedLanguage === "zh-Hant" ? requestedLanguage : "ja";
+  const lessonNoteDetails = inquiryType === "Learningレッスンノート" && noteDetails
+    ? {
+        studentName: name,
+        studentId: toText(noteDetails.studentId),
+        lessonName: toText(noteDetails.lessonName),
+        dateTime: toText(noteDetails.dateTime),
+        note: toText(noteDetails.note),
+        language: lessonNoteLanguage
+      }
+    : null;
   const contactToEmail = process.env.CONTACT_TO_EMAIL || process.env.LEARNING_TUTOR_TO_EMAIL || defaultContactEmail;
   const purchaseToEmail = process.env.PURCHASE_TO_EMAIL;
   const learningTutorEmail = process.env.LEARNING_TUTOR_TO_EMAIL || contactToEmail;
@@ -229,23 +241,17 @@ export default async function handler(req: ContactRequest, res: ContactResponse)
     });
 
     if (copyToRequester) {
-      const requesterText = copyMessage || text;
+      const requesterText = lessonNoteDetails ? lessonNoteText(lessonNoteDetails) : copyMessage || text;
       try {
         await sendResendEmail({
           resendApiKey,
           fromEmail,
           to: email,
           replyTo: recipientEmail,
-          subject: copySubject || subject,
+          subject: lessonNoteDetails ? lessonNoteSubject(lessonNoteLanguage) : copySubject || subject,
           text: requesterText,
-          html: inquiryType === "Learningレッスンノート" && noteDetails
-            ? lessonNoteEmail({
-                studentName: name,
-                bookingId: toText(noteDetails.bookingId),
-                lessonName: toText(noteDetails.lessonName),
-                dateTime: toText(noteDetails.dateTime),
-                note: toText(noteDetails.note)
-              })
+          html: lessonNoteDetails
+            ? lessonNoteEmail(lessonNoteDetails)
             : recipientGroup === "purchase"
             ? learningEmail(`<p>${escapeHtml(requesterText).replace(/\n/g, "<br />")}</p>`)
             : renderEmailHtml(`<p>${escapeHtml(requesterText).replace(/\n/g, "<br />")}</p>`)

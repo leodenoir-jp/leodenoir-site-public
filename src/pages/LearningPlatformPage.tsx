@@ -219,7 +219,7 @@ type PlatformNotification = {
   copySubject?: string;
   copyMessage?: string;
   lessonNoteDetails?: {
-    bookingId: string;
+    studentId: string;
     lessonName: string;
     dateTime: string;
     note: string;
@@ -2038,6 +2038,7 @@ function TutorAvailabilityPage({
   const [activeTutorTab, setActiveTutorTab] = useState<"overview" | "students" | "availability" | "preview" | "purchase" | "reviews">("overview");
   const [studentRegistrationForm, setStudentRegistrationForm] = useState({ studentId: "", name: "", email: "" });
   const [lessonNoteDrafts, setLessonNoteDrafts] = useState<Record<string, string>>({});
+  const [lessonNoteLanguages, setLessonNoteLanguages] = useState<Record<string, PlatformLanguage>>({});
   const [lessonNoteMessages, setLessonNoteMessages] = useState<Record<string, string>>({});
   const [zoomLinkMessages, setZoomLinkMessages] = useState<Record<string, string>>({});
   const [savingZoomEmail, setSavingZoomEmail] = useState("");
@@ -2355,9 +2356,15 @@ function TutorAvailabilityPage({
   const sendLessonNote = async (booking: BookingRecord) => {
     const note = (lessonNoteDrafts[booking.id] ?? "").trim();
     if (!note) return;
+    const studentId = mergedStudentProfiles.find((profile) => profile.email.toLowerCase() === booking.studentEmail.toLowerCase())?.studentId;
+    if (!studentId) {
+      setLessonNoteMessages({ ...lessonNoteMessages, [booking.id]: "Student IDを確認できません。生徒情報を再読み込みしてください。" });
+      return;
+    }
     setLessonNoteMessages({ ...lessonNoteMessages, [booking.id]: `送信中: ${booking.studentEmail}` });
 
-    const lessonName = formatLessonKind(booking.lessonKind, "ja");
+    const noteLanguage = lessonNoteLanguages[booking.id] ?? "ja";
+    const lessonName = formatLessonKind(booking.lessonKind, noteLanguage);
     const dateTime = `${formatDateTime(booking.requestedSlot)} (${booking.timezone})`;
 
     const sent = await sendPlatformNotification({
@@ -2366,21 +2373,8 @@ function TutorAvailabilityPage({
       inquiryType: "Learningレッスンノート",
       subject: "レッスンノートをお送りします",
       copyToRequester: true,
-      copyMessage: [
-        `${booking.student} 様`,
-        "",
-        "レッスンノートをお送りします。",
-        `レッスン: ${lessonName}`,
-        `日時: ${dateTime}`,
-        "",
-        "今回のレッスンノート:",
-        note,
-        "",
-        `予約ID: ${booking.id}`,
-        "Leo de Noir Learning"
-      ].join("\n"),
-      lessonNoteDetails: { bookingId: booking.id, lessonName, dateTime, note },
-      displayLanguage: language,
+      lessonNoteDetails: { studentId, lessonName, dateTime, note },
+      displayLanguage: noteLanguage,
       message: [
         "レッスンノートをお送りします。",
         "",
@@ -2742,6 +2736,17 @@ function TutorAvailabilityPage({
                   {lessonNoteMessages[booking.id]}
                 </p>
               ) : null}
+              <label>
+                メールの表示言語
+                <select
+                  value={lessonNoteLanguages[booking.id] ?? "ja"}
+                  onChange={(event) => setLessonNoteLanguages({ ...lessonNoteLanguages, [booking.id]: event.target.value as PlatformLanguage })}
+                >
+                  <option value="ja">日本語</option>
+                  <option value="en">English</option>
+                  <option value="zh-Hant">繁體中文</option>
+                </select>
+              </label>
               <label>
                 レッスンノート
                 <textarea

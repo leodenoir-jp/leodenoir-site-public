@@ -1,7 +1,7 @@
 const hour = 3600000;
 const day = 24 * hour;
 const rules: Record<number, [number, number, boolean?][]> = {
-  0: [[10, 13, true], [17, 22]], 2: [[13, 19]], 3: [[18, 20]],
+  0: [[10, 11, true], [11, 12, true], [12, 13, true], [17, 22]], 2: [[13, 19]], 3: [[18, 20]],
   4: [[14, 18]], 5: [[0, 24]]
 };
 

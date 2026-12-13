@@ -5,8 +5,13 @@ const require = createRequire(import.meta.url);
 const { build } = createRequire(require.resolve("vite/package.json"))("esbuild");
 const bundle = await build({ entryPoints: ["shared/weeklyBlocks.ts"], bundle: true, format: "esm", write: false });
 const { weeklyBlocks, overlapsWeeklyBlock } = await import("data:text/javascript;base64," + Buffer.from(bundle.outputFiles[0].text).toString("base64"));
-test("six recurring holds from December 13, JST", () => {
-  for (const [i, count] of [2, 0, 1, 1, 1, 1, 0].entries()) {
+test("Sunday Learning holds occupy three distinct hours from December 13, JST", () => {
+  const sunday = weeklyBlocks("2026-12-13").filter(b => b.learning);
+  assert.deepEqual(sunday.map(b => [b.start, b.end]), [10, 11, 12].map(h => {
+    const start = Date.parse(`2026-12-13T${h}:00:00+09:00`);
+    return [start, start + 3600000];
+  }));
+  for (const [i, count] of [4, 0, 1, 1, 1, 1, 0].entries()) {
     assert.equal(weeklyBlocks("2026-12-" + (13+i)).length, count);
     assert.equal(weeklyBlocks("2026-12-" + (20+i)).length, count);
   }

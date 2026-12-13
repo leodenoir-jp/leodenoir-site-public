@@ -15,12 +15,12 @@ if (process.argv.includes("--init-secret")) {
     const snapshot = validateSnapshot(input);
     console.log(JSON.stringify({ blockCount: snapshot.blocks.length, windowStart: snapshot.windowStart, windowEnd: snapshot.windowEnd }));
     if (process.argv.includes("--apply")) {
-      const secret = readFileSync(secretPath, "utf8").trim();
+      const secret = readFileSync(process.env.OUTLOOK_SYNC_SECRET_FILE || secretPath, "utf8").trim();
       if (secret.length < 32) throw new Error("Sync credential is unavailable");
       const response = await fetch("https://leodenoir.com/api/outlook-sync", {
         method: "POST", redirect: "error", signal: AbortSignal.timeout(60_000),
         headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ version: 1, complete: true, category: "AT", showAs: "busy", ...snapshot })
+        body: JSON.stringify({ version: 1, complete: true, category: input.category, showAs: "busy", ...snapshot })
       });
       const body = await response.json();
       if (!response.ok || body.verified !== true || body.blockCount !== snapshot.blocks.length) {

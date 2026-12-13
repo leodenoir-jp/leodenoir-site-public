@@ -9,7 +9,7 @@ function timestamp(value) {
 
 // Only anonymous time ranges leave the Outlook connector; no subjects or bodies.
 export function validateSnapshot(input, now = Date.now()) {
-  if (!input || input.version !== 1 || input.category !== "AT" || input.showAs !== "busy" || input.complete !== true) throw new Error("Incomplete or incorrect Outlook snapshot");
+  if (!input || input.version !== 1 || input.category !== "日本語レッスン" || input.showAs !== "busy" || input.complete !== true) throw new Error("Incomplete or incorrect Outlook snapshot");
   const start = timestamp(input.windowStart);
   const end = timestamp(input.windowEnd);
   const fetched = timestamp(input.fetchedAt);

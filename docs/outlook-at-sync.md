@@ -1,7 +1,7 @@
 # Outlook AT busy-time sync
 
 Target: leodenoir.com, Learning and counseling calendars. Import ONLY calendar
-category `AT` (orange is a visual hint, not a filter) with `show_as === "busy"`
+category `日本語レッスン` (both AT and LDN; orange is not a filter) with `show_as === "busy"`
 and `is_cancelled === false` from `yu.leobiz003@outlook.com`.
 Never infer membership from a subject, name, description, color alone, or a duration.
 Do not copy subjects, bodies, locations, attendees, Zoom links, or Outlook IDs.
@@ -25,7 +25,7 @@ server-only execution. Never claim a skipped or failed run succeeded.
 Read this runbook before every run. Use the Outlook Calendar connector's
 `list_calendars` to verify mailbox ownership and its default calendar. Retrieve
 the next 90 days from today's midnight JST, in windows of no more than 7 days,
-using `list_events` with `filter: "categories/any(c:c eq 'AT')"`, explicit ISO
+using `list_events` with `filter: "categories/any(c:c eq '日本語レッスン')"`, explicit ISO
 start/end offsets and `top: 200`. This expands recurring occurrences/exceptions.
 Keep only busy, non-cancelled results. Preserve the original Outlook start/end,
 including any buffers the owner entered; do not subtract 5/10 minutes.
@@ -46,7 +46,7 @@ Create `.vercel/outlook-at-snapshot.json` with only:
 ```json
 {
   "version": 1,
-  "category": "AT",
+  "category": "日本語レッスン",
   "showAs": "busy",
   "complete": true,
   "windowStart": "<today midnight JST, ISO-8601 with offset>",

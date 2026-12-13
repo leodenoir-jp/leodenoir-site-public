@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { validateSnapshot } from "./outlookSync.mjs";
 
 const now = Date.parse("2026-09-27T00:00:00+09:00");
-const snapshot = (blocks = []) => ({ version: 1, complete: true, category: "AT", showAs: "busy", windowStart: "2026-09-27T00:00:00+09:00", windowEnd: "2026-12-26T00:00:00+09:00", fetchedAt: "2026-09-27T00:00:00+09:00", blocks });
+const snapshot = (blocks = []) => ({ version: 1, complete: true, category: "日本語レッスン", showAs: "busy", windowStart: "2026-09-27T00:00:00+09:00", windowEnd: "2026-12-26T00:00:00+09:00", fetchedAt: "2026-09-27T00:00:00+09:00", blocks });
 test("normalized snapshots preserve adjacent multi-day bookings", () => {
   const input = snapshot([
     { start: "2026-09-28T00:00:00+09:00", end: "2026-09-29T00:00:00+09:00" },

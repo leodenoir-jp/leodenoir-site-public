@@ -4,6 +4,7 @@ import { handleNav } from "../components/Layout";
 import { Seo } from "../components/Seo";
 import { LessonReviewText } from "../components/LessonReviewText";
 import { BusyCalendarSlot, getBusySlotsForDate, type BusySlot } from "../components/BusyCalendarSlots";
+import { overlapsWeeklyBlock } from "../../shared/weeklyBlocks.js";
 import { AvailabilityCalendarLegend, CalendarDayEntries } from "../components/CalendarDayEntries";
 import { getPaymentPricingBreakdown } from "../config/paymentPricing";
 import { importedLessonReviews } from "../data/lessonReviews";
@@ -3314,7 +3315,7 @@ function StudentDashboard({
   const normalizedEmail = studentEmail.toLowerCase();
   const isOwner = normalizedEmail === ownerEmail;
   const visibleBookings = bookings.filter((booking) => booking.studentEmail.toLowerCase() === normalizedEmail);
-  const openAvailabilitySlots = availabilitySlots.filter((slot) => !isAvailabilitySlotBooked(slot, bookings));
+  const openAvailabilitySlots = availabilitySlots.filter((slot) => !isAvailabilitySlotBooked(slot, bookings) && !overlapsWeeklyBlock(Date.parse(slot.start), Date.parse(slot.end)));
   const activeProfile = studentProfiles.find((profile) => profile.email.toLowerCase() === normalizedEmail);
   const activeCustomer = normalizedEmail === customer.email.toLowerCase()
     ? customer
@@ -3796,7 +3797,7 @@ function BookingCalendar({
             }))
           ].sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable) || a.start - b.start) : [];
           return (
-            <div className={date ? "calendar-cell" : "calendar-cell blank"} key={dateKey}>
+            <div className={date ? "calendar-cell" : "calendar-cell blank"} data-all-day-hold={dayBusy.some(b => b.block?.allDay) || undefined} key={dateKey}>
               {date ? <span className="calendar-date">{date.getDate()}</span> : null}
               {date ? (
                 <CalendarDayEntries language={language}>
@@ -3885,7 +3886,7 @@ function AvailabilityCalendar({
         {cells.map((date, index) => {
           const dateKey = date ? toDateKey(date) : `blank-${index}`;
           const dayBusy = date ? getBusySlotsForDate(busySlots, dateKey) : [];
-          const daySlots = date ? slots.filter((slot) => toDateKey(new Date(slot.start)) === dateKey) : [];
+          const daySlots = date ? slots.filter((slot) => toDateKey(new Date(slot.start)) === dateKey && !overlapsWeeklyBlock(Date.parse(slot.start), Date.parse(slot.end))) : [];
           const dayEntries = date ? [
             ...dayBusy.map((range) => ({
               key: `busy-${range.key}`,
@@ -3916,7 +3917,7 @@ function AvailabilityCalendar({
             })
           ].sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable) || a.start - b.start) : [];
           return (
-            <div className={date ? "calendar-cell" : "calendar-cell blank"} key={dateKey}>
+            <div className={date ? "calendar-cell" : "calendar-cell blank"} data-all-day-hold={dayBusy.some(b => b.block?.allDay) || undefined} key={dateKey}>
               {date ? <span className="calendar-date">{date.getDate()}</span> : null}
           {date ? <CalendarDayEntries language={language}>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries> : null}
             </div>

@@ -1,3 +1,4 @@
+import { BusyCalendarSlot, getBusySlotsForDate } from "./BusyCalendarSlots";
 import { useState } from "react";
 import { AvailabilityCalendarLegend, CalendarDayEntries } from "./CalendarDayEntries";
 import { jstDate, type BusyTime, type TarotSlot } from "../../shared/tarot";
@@ -27,13 +28,15 @@ export function TarotCalendar({ slots, busy, selected, onSelect, deleting = fals
         const key = `${month}-${String(i + 1).padStart(2, "0")}`;
         const dayStart = Date.parse(`${key}T00:00:00+09:00`);
         const dayBusy = busy.filter(b => Date.parse(b.starts_at) < dayStart + 86400000 && Date.parse(b.ends_at) > dayStart);
-        return <div className="tarot-day" key={key}><strong>{i + 1}</strong>
+        const holds = getBusySlotsForDate([], key);
+        return <div className="tarot-day" data-all-day-hold={holds.some(b => b.block?.allDay) || undefined} key={key}><strong>{i + 1}</strong>
           <CalendarDayEntries>
             {slots.filter(slot => jstDate(slot.start) === key).map(slot => <button type="button" key={slot.start}
               className={`calendar-booking available ${selected === slot.start ? "selected" : ""} ${slot.bufferBlocked ? "buffer-blocked" : ""}`}
               aria-pressed={!deleting && selected === slot.start}
               aria-label={`${tarotDateTime(slot.start)} ${deleting ? "空き枠を削除" : slot.bufferBlocked ? "移動時間に重複あり" : "予約可能"}`}
               onClick={() => onSelect(slot)}>{time(slot.start)}–{time(slot.end)}{slot.bufferBlocked ? " ※" : ""}</button>)}
+            {holds.map(b => <BusyCalendarSlot key={b.key} range={b} />)}
             {dayBusy.map((b, index) => <span className="calendar-booking busy-slot" key={`${b.starts_at}-${index}`} aria-label={`${time(b.starts_at)}–${time(b.ends_at)} 予約済`}>{time(b.starts_at)}–{time(b.ends_at)}</span>)}
           </CalendarDayEntries>
         </div>;

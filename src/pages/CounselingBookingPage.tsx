@@ -385,7 +385,7 @@ function CounselingCalendar({
             }))
           ].sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable) || a.start - b.start);
           return (
-            <div className="calendar-cell" key={key}>
+            <div className="calendar-cell" data-all-day-hold={dayBusy.some(b => b.block?.allDay) || undefined} key={key}>
               <span className="calendar-date">{date.getDate()}</span>
               <CalendarDayEntries>{dayEntries.map((entry) => entry.node)}</CalendarDayEntries>
             </div>

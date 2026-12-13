@@ -1,3 +1,4 @@
+import { overlapsWeeklyBlock } from "../shared/weeklyBlocks.js";
 import {
   appointmentTemplateValues,
   assertCounselor,
@@ -169,6 +170,7 @@ async function buildAvailability(serviceClient: Awaited<ReturnType<typeof create
       const start = new Date(`${date}T${localTime}:00+09:00`).toISOString();
       const end = addMinutes(start, reservedMinutes);
       if (new Date(start).getTime() < earliest) continue;
+      if (overlapsWeeklyBlock(Date.parse(start), Date.parse(end))) continue;
       if (reservations.some((reservation) => overlaps(start, end, reservation))) continue;
       slots.push({ id: `CS-${date}-${minutesToTime(minute).replace(":", "")}`, start, end, timezone: settings.timezone });
     }

@@ -64,7 +64,10 @@ test('student booking API authenticates and saves a booking with its calendar re
   };
   const studentId = '11111111-1111-4111-8111-111111111111';
   const bookingId = '22222222-2222-4222-8222-222222222222';
-  const start = new Date(Date.now() + 3 * 86_400_000).toISOString();
+  const nextMonday = new Date(Date.now() + 7 * 86_400_000);
+  nextMonday.setUTCDate(nextMonday.getUTCDate() + (8 - nextMonday.getUTCDay()) % 7);
+  nextMonday.setUTCHours(1, 0, 0, 0);
+  const start = nextMonday.toISOString();
   const end = new Date(new Date(start).getTime() + 50 * 60_000).toISOString();
   const writes = [];
   let learningSlotPublished = true;

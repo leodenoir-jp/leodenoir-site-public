@@ -65,6 +65,7 @@ export function AvailabilityCalendarLegend({ language = "ja", showBooked = true 
     <div className="availability-calendar-legend" aria-label={language === "ja" ? "カレンダー凡例" : "Calendar legend"}>
       <span><i className="available" />{labels.available}</span>
       {showBooked ? <span><i className="booked" />{labels.booked}</span> : null}
+      <span><i className="weekly-hold" />{{ ja: "予定ブロック", en: "Blocked", "zh-Hant": "暫停預約" }[language]}</span>
     </div>
   );
 }

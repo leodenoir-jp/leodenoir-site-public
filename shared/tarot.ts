@@ -1,3 +1,4 @@
+import { overlapsWeeklyBlock } from "./weeklyBlocks.js";
 export type TarotMode = "online" | "in_person" | "email";
 export type TarotStatus = "inquiry" | "pending_payment" | "intake_pending" | "awaiting_theme" | "reading" | "result_pending" | "questions" | "answering" | "answer_pending" | "confirmed" | "complete" | "expired" | "cancelled";
 export type Rule = { enabled: boolean; start: string; end: string };
@@ -56,8 +57,9 @@ export function tarotSlots(settings: TarotSettings, busy: BusyTime[], ownStarts:
       const start = new Date(`${date}T${time}:00+09:00`).toISOString();
       const end = addMinutes(start, 50);
       if (Date.parse(start) < now.getTime() + settings.lead_hours * 3600000 || busy.some(b => overlaps(start, end, b))) continue;
+      if (overlapsWeeklyBlock(Date.parse(start), Date.parse(end))) continue;
       const range = reservationRange(mode, start);
-      const bufferBlocked = busy.some(b => overlaps(range.starts_at, range.ends_at, b));
+      const bufferBlocked = overlapsWeeklyBlock(Date.parse(range.starts_at), Date.parse(range.ends_at)) || busy.some(b => overlaps(range.starts_at, range.ends_at, b));
       if (mode === "online" && bufferBlocked) continue;
       slots.push({ start, end, bufferBlocked });
     }

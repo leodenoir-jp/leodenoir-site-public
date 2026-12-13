@@ -1,5 +1,6 @@
 import { isPayPalPaymentLink, isPaymentCurrencySupported } from "../shared/paymentMethods.js";
 import { tutorBankOfferEmail } from "../shared/tutorBankOffer.js";
+import { overlapsWeeklyBlock } from "../shared/weeklyBlocks.js";
 import { learningEmail } from "../shared/learningEmail.js";
 
 declare const process: {
@@ -146,6 +147,7 @@ async function requestStudentBookings(body: Record<string, unknown>, req: ApiReq
   if (slots.some((slot) => !Number.isFinite(slot.start.getTime()) || !Number.isFinite(slot.end.getTime()) || slot.start <= now || slot.start.getTime() > now.getTime() + 90 * 86_400_000 || slot.minutes < 25 || slot.minutes > 180)) {
     return res.status(400).json({ message: "予約日時を確認してください。" });
   }
+  if (slots.some(s => overlapsWeeklyBlock(+s.start, +s.end))) return res.status(409).json({ message: "予定ブロックと重なるため予約できません。" });
   const sorted = [...slots].sort((a, b) => a.start.getTime() - b.start.getTime());
   if (sorted.some((slot, index) => index > 0 && slot.start < sorted[index - 1].end)) return res.status(400).json({ message: "予約候補が重複しています。" });
   const [packagesResult, bookingsResult, availabilityResult] = await Promise.all([
@@ -471,7 +473,7 @@ async function listAvailability(res: ApiResponse) {
     .order("starts_at", { ascending: true });
   if (error) throw error;
   return res.status(200).json({
-    slots: (data ?? []).map((slot: Record<string, unknown>) => ({
+    slots: (data ?? []).filter((s: Record<string, unknown>) => !overlapsWeeklyBlock(Date.parse(String(s.starts_at)), Date.parse(String(s.ends_at)))).map((slot: Record<string, unknown>) => ({
       id: String(slot.id),
       start: String(slot.starts_at),
       end: String(slot.ends_at),
@@ -914,6 +916,7 @@ async function createRecurringStudentBookings(body: Record<string, unknown>, req
     !existingBookingIds.has(String(reservation.source_id))
   ));
   const pendingPlan = plan.filter((slot) => !existingByStart.has(slot.start));
+  if (pendingPlan.some(s => overlapsWeeklyBlock(Date.parse(s.start), Date.parse(s.end)))) return res.status(409).json({ message: "予定ブロックと重なるため予約できません。" });
   const conflicts = pendingPlan.filter((slot) => activeReservations.some((reservation: Record<string, unknown>) => (
     new Date(String(reservation.starts_at)).getTime() < new Date(slot.end).getTime()
     && new Date(String(reservation.ends_at)).getTime() > new Date(slot.start).getTime()

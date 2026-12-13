@@ -1,3 +1,8 @@
+.booking-calendar [data-all-day-hold="true"] { background: #eceef0; }
+.booking-calendar .calendar-booking.weekly-hold, .availability-calendar-legend i.weekly-hold {
+  background: #f0f1f2; border: 1px dashed #969da3; color: #474e55; cursor: default;
+}
+.weekly-hold small { display: block; font-size: inherit; font-weight: normal; }
 :root {
   color: #182033;
   background: #f7f9fc;

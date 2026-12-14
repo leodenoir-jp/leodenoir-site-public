@@ -1,5 +1,6 @@
 import { PageLanguageHeader } from "../components/PageLanguageHeader";
 import { useSiteLanguage } from "../lib/siteLanguage";
+import { choose } from "../lib/siteLanguage";
 import { localizeService } from "../data/servicesLocalized";
 import { useSiteText } from "../data/siteUi";
 import { type FormEvent, useState } from "react";
@@ -12,6 +13,7 @@ export function ContactPage() {
   const t = useSiteText();
   const { language } = useSiteLanguage();
   const mobile = useMobileLayout();
+  const TopicGroup = mobile ? "details" : "div";
   const [review, setReview] = useState<string[] | null>(null);
   const [company, setCompany] = useState(false);
   const companyLabel = language === "ja" ? "会社名" : language === "en" ? "Company name" : "公司名稱";
@@ -23,7 +25,7 @@ export function ContactPage() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const topics = formData.getAll("topics");
+    const topics = [...new Set(formData.getAll("topics").filter(Boolean))];
 
     if (topics.length === 0) {
       form.reportValidity();
@@ -79,7 +81,7 @@ export function ContactPage() {
         <div className="container">
           <PageLanguageHeader eyebrow="Contact" />
           <h1>{t("お問い合わせ")}</h1>
-          <p>{t("お問い合わせについては、下記フォームより承っております。必要事項を入力・選択の上、送信ボタンを押してください。")}</p>
+          <p>{mobile ? choose(language,"相談内容がまとまっていなくても、お気軽に。","You’re welcome to get in touch, even if your question is still taking shape.","即使還沒整理好想法，也歡迎與我們聯絡。") : t("お問い合わせについては、下記フォームより承っております。必要事項を入力・選択の上、送信ボタンを押してください。")}</p>
         </div>
       </section>
       <section className="section">
@@ -95,7 +97,7 @@ export function ContactPage() {
             <div className="contact-fields" hidden={mobile && !!review}>
             <input type="hidden" name="form-name" value="contact" />
             <label>
-              {t("名前")} <span>{t("必須")}</span>
+              {mobile ? choose(language,"お名前","Name","姓名") : t("名前")} <span>{t("必須")}</span>
               <input type="text" name="name" required autoComplete="name" />
             </label>
             <label>
@@ -103,25 +105,28 @@ export function ContactPage() {
               <input type="email" name="email" required autoComplete="email" />
             </label>
             <fieldset onChange={event => { if (event.target instanceof HTMLInputElement) setCompany(event.target.value === "法人"); }}>
-              <legend>{t("法人／個人")} <span>{t("必須")}</span></legend>
+              <legend>{mobile ? choose(language,"個人・法人","Individual or company","個人或公司") : t("法人／個人")} <span>{t("必須")}</span></legend>
               <label className="inline-choice"><input type="radio" name="clientType" value="法人" required /> {t("法人")}</label>
-              <label className="inline-choice"><input type="radio" name="clientType" value="個人" /> {t("個人")}</label>
+              <label className="inline-choice"><input type="radio" name="clientType" value="個人" defaultChecked={mobile} /> {t("個人")}</label>
             </fieldset>
             {mobile && company && <label>{companyLabel}<input name="company" autoComplete="organization" /></label>}
+            {mobile && <label>{choose(language,"ご相談のサービス","Service","諮詢服務")}<select name="topics" defaultValue={services.find(s=>s.slug===serviceSlug)?.title ?? ""}><option value="">{choose(language,"選択してください","Select a service","請選擇服務")}</option>{services.map(s=><option key={s.slug} value={s.title}>{localizeService(s,language).title}</option>)}<option value="その他">{t("その他")}</option></select></label>}
+            <TopicGroup className="contact-extra">
+            {mobile && <summary>{choose(language,"ほかのサービスも相談する","Include additional services","新增其他諮詢服務")}</summary>}
             <fieldset>
               <legend>{t("お問い合わせいただく項目")} <span>{t("必須")}</span></legend>
               <div className="checkbox-grid">
                 {services.map((service) => (
                   <label className="inline-choice" key={service.slug}>
-                    <input type="checkbox" name="topics" value={service.title} defaultChecked={mobile && serviceSlug === service.slug} /> {localizeService(service, language).title}
+                    <input type="checkbox" name="topics" value={service.title} /> {localizeService(service, language).title}
                   </label>
                 ))}
                 <label className="inline-choice"><input type="checkbox" name="topics" value="その他" /> {t("その他")}</label>
               </div>
-            </fieldset>
+            </fieldset></TopicGroup>
             <label>
-              {t("メッセージ")} <span>{t("必須")}</span>
-              <textarea name="message" rows={8} required />
+              {mobile ? choose(language,"お問い合わせ内容","Message","諮詢內容") : t("メッセージ")} <span>{t("必須")}</span>
+              <textarea name="message" rows={mobile ? 5 : 8} required />
             </label>
             </div>
             {mobile && review && <section aria-live="polite"><h2>{language === "ja" ? "送信内容の確認" : language === "en" ? "Review your inquiry" : "確認聯絡內容"}</h2>{review.map((value,i) => <p className="contact-review-line" key={i}>{value}</p>)}<button className="button secondary" type="button" disabled={status === "sending"} onClick={() => setReview(null)}>{language === "ja" ? "修正する" : language === "en" ? "Edit" : "修改"}</button></section>}

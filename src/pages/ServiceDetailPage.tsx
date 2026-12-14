@@ -1,11 +1,14 @@
 import { PageLanguageHeader } from "../components/PageLanguageHeader";
 import { useSiteLanguage } from "../lib/siteLanguage";
+import { choose } from "../lib/siteLanguage";
 import { useMobileLayout } from "../lib/useMobileLayout";
 import { localizeService } from "../data/servicesLocalized";
 import { tarotTermsLocalized } from "../data/tarotTermsLocalized";
 import { useSiteText } from "../data/siteUi";
 import type { Route } from "../App";
 import type { ReactNode } from "react";
+import { useState } from "react";
+import { tarotPrices } from "../../shared/tarot";
 import { handleNav } from "../components/Layout";
 import { LifeCareerPlans } from "../components/LifeCareerPlans";
 import { Seo } from "../components/Seo";
@@ -14,6 +17,7 @@ import { tarotContactTerms, tarotEmailTerms } from "../data/tarotTerms";
 
 export function ServiceDetailPage({ route }: { route: Route }) {
   const mobile = useMobileLayout();
+  const [reading, setReading] = useState(0);
   const t = useSiteText();
   const { language } = useSiteLanguage();
   const slug = route.path.replace("/services/", "");
@@ -54,30 +58,43 @@ export function ServiceDetailPage({ route }: { route: Route }) {
   return (
     <>
       <Seo title={service.title} description={service.summary} />
+      {mobile && <a className="mobile-back" href="/services">‹　{choose(language,"サービス一覧へ","All services","返回服務列表")}</a>}
       <section className="page-hero service-detail-hero">
         <div className="container">
-          <PageLanguageHeader eyebrow={t(service.category)} />
+          <PageLanguageHeader eyebrow={mobile ? "Services" : t(service.category)} />
           <div className="two-column">
             <div>
               <h1>{service.title}</h1>
               <p>{service.catchCopy}</p>
             </div>
-            <img src={service.image} alt="" />
+            {!mobile && <img src={service.image} alt="" />}
           </div>
         </div>
       </section>
+      {mobile && <>
+        <div className="mobile-guide"><img src="/images/operator-profile.png" alt="Leo"/><div><strong>{choose(language,"Leo / 請井 悠貴子","Leo / Yukiko Ukei","Leo / 請井悠貴子")}</strong><small>Leo de Noir · Workaholic Owl</small></div></div>
+        <nav className="mobile-jump"><a href="#m-overview">{choose(language,"概要","Overview","概要")}</a><a href="#m-prices">{choose(language,"料金・内容","Details","費用與內容")}</a><a href="#m-info">{choose(language,"ご案内","Before booking","申請須知")}</a></nav>
+        <section className="mobile-band" id="m-overview"><h2>{t("サービス概要")}</h2><p>{service.summary}</p><div className="mobile-actions"><a className="button secondary" href={'/contact?service='+service.slug}>{t("問い合わせる")}</a><a className="button primary" href={service.externalUrl || '/contact?service='+service.slug}>{hasBookingPage ? t("予約する") : service.externalUrl ? (service.externalUrl.startsWith("/learning") ? t("Learningページで確認する") : t("外部サイトで確認する")) : choose(language,"この内容で相談","Discuss this service","諮詢此服務")}</a></div></section>
+        <section className="mobile-band" id="m-prices"><h2>{choose(language,"料金・サービス内容","Pricing & service details","費用與服務內容")}</h2>
+          {service.slug === "tarot-card-reading" ? <>
+            <div className="mobile-counts">{[choose(language,"オンライン","Online","線上"),choose(language,"対面","In person","面談"),choose(language,"メール","Email","電子郵件")].map((label,i)=><button type="button" key={i} aria-pressed={reading===i} onClick={()=>setReading(i)}>{label}</button>)}</div>
+            <p className="mobile-total"><strong>¥{[tarotPrices.online,tarotPrices.in_person,tarotPrices.email][reading].toLocaleString("en-US")}</strong></p><p>{service.priceItems?.[reading]}</p>
+            {reading===1 && service.priceDetails?.map(v=><p key={v}>{v}</p>)}
+          </> : !isLifeCareer && <><p>{service.price}</p>{service.priceItems && <CheckList items={service.priceItems}/>}{service.priceDetails?.map(v=><p key={v}>{v}</p>)}</>}
+        </section>
+      </>}
       {isLifeCareer ? (
         <>
-          <section className="section career-overview">
+          {mobile ? <details className="mobile-band"><summary>{t("サービス概要")}</summary>{overview}</details> : <section className="section career-overview">
             <div className="container">{overview}</div>
-          </section>
+          </section>}
           <LifeCareerPlans route={route} />
         </>
       ) : null}
       <section className="section">
         <div className="container detail-layout">
-          <article className="detail-main">
-            {!isLifeCareer ? overview : null}
+          <article className="detail-main" id="m-info">
+            {(!isLifeCareer || mobile) ? overview : null}
             <DetailSection title={t("このサービスで相談・依頼できること")}>
               <CheckList items={service.availableFor} />
             </DetailSection>
@@ -89,11 +106,11 @@ export function ServiceDetailPage({ route }: { route: Route }) {
                   ))}
                   {service.audience.length > 0 ? <CheckList items={service.audience} /> : null}
                 </DetailSection>
-                <DetailSection title={t("料金")}>
+                {!mobile && <DetailSection title={t("料金")}>
                   {service.price ? <p className="detail-price">{service.price}</p> : null}
                   {service.priceDetails?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                   {service.priceItems && service.priceItems.length > 0 ? <CheckList items={service.priceItems} /> : null}
-                </DetailSection>
+                </DetailSection>}
                 <DetailSection title={t("実施方法")}>
                   {service.methodIntro?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                   {service.methodItems && service.methodItems.length > 0 ? <CheckList items={service.methodItems} /> : null}
@@ -103,7 +120,7 @@ export function ServiceDetailPage({ route }: { route: Route }) {
             ) : null}
             {service.slug === "tarot-card-reading" ? (
               <>
-                <section className="detail-section tarot-email-section" aria-labelledby="tarot-email-title">
+                {(!mobile || reading === 2) && <section className="detail-section tarot-email-section" aria-labelledby="tarot-email-title">
                   <h2 id="tarot-email-title">{t("メール鑑定について")}</h2>
                   <p className="tarot-email-scope">{t("以下の料金・お届け日数・質問回数は、メール鑑定のみのご案内です。オンライン・対面鑑定には適用されません。")}</p>
                   {emailTerms.map((section) => (
@@ -112,7 +129,7 @@ export function ServiceDetailPage({ route }: { route: Route }) {
                       {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                     </div>
                   ))}
-                </section>
+                </section>}
                 <DetailSection title={t("ご連絡・返信期限・キャンセルについて（全鑑定共通）")}>
                   {contactTerms.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 </DetailSection>

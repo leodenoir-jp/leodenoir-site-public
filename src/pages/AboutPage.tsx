@@ -164,7 +164,7 @@ export function AboutPage({ route }: { route: Route }) {
         </div>
       </section>
       <section className="section muted">
-        <div className="container info-grid about-support-grid">
+        <div className="container info-grid about-support-grid" id="section-Qualifications">
           <article className="info-block">
             <h2>資格</h2>
             <h3>メンタルヘルス・心理支援</h3>

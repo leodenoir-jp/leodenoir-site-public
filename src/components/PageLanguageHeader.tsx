@@ -11,7 +11,7 @@ export function PageLanguageHeader({ eyebrow }: { eyebrow: string }) {
       </div>
     </div>
   </div>{eyebrow === "About Me" && <nav className="mobile-about-links" aria-label="About Me">
-    {([["Profile","プロフィール","個人簡介"],["Philosophy","活動理念","理念"],["Achievements","実績","成果"]] as const).map(([id,ja,zh]) =>
+    {([["Profile","人物紹介","個人介紹"],["Philosophy","活動理念","理念"],["Background","経歴・実績","經歷與實績"],["Qualifications","資格","資格"]] as const).map(([id,ja,zh]) =>
       <a href={`#section-${id}`} key={id}>{choose(language,ja,id,zh)}</a>)}
   </nav>}</>;
 }

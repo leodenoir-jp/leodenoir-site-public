@@ -1,6 +1,8 @@
 ﻿import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Route } from "../App";
 import { useMobileLayout } from "../lib/useMobileLayout";
+import { choose } from "../lib/siteLanguage";
+import { CalendarDays, ChevronRight, Clock, MessageSquare } from "lucide-react";
 import { handleNav } from "../components/Layout";
 import { Seo } from "../components/Seo";
 import { LessonReviewText } from "../components/LessonReviewText";
@@ -310,6 +312,7 @@ const initialBookingForm: BookingFormState = {
 };
 
 export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
+  const mobile = useMobileLayout();
   const [language, setLanguage] = useState<PlatformLanguage>(() => {
     const saved = window.localStorage.getItem(storageKey);
     return saved === "en" || saved === "zh-Hant" || saved === "ja" ? saved : "ja";
@@ -728,12 +731,12 @@ export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
       <section className="page-hero platform-hero">
         <div className="container platform-hero-grid">
           <div>
-            <p className="eyebrow">Leo de Noir / Workaholic Owl</p>
-            <h1>Learning Menu</h1>
-            <p>
+            <p className="eyebrow">{mobile ? "LEO DE NOIR / LEARNING" : "Leo de Noir / Workaholic Owl"}</p>
+            <h1>{mobile && mode === "lesson" ? selectedProduct.copy[language].eyebrow : mobile && mode === "reviews" ? choose(language,"レッスンレビュー","Lesson Reviews","課程評價") : mobile && mode === "student" ? choose(language,"レッスンと予約","My lessons","我的課程與預約") : "Learning Menu"}</h1>
+            {mobile ? <p>{choose(language,"あなたの目的に合う、一対一の学び。","One-to-one learning, shaped around you.","依照你的目標，提供一對一學習。")}</p> : <p>
               Leo de Noir / Workaholic Owl の Learning Menu は、1on1日本語レッスンと英語発音コーチングのメニュー・受講方法を確認し、
               受講申込み、予約リクエスト、確定済み予約、受講履歴、購入済みレッスンパッケージを管理するための学習者向けサービスです。
-            </p>
+            </p>}
           </div>
           <div className="platform-switcher" aria-label="Language selector">
             {(Object.keys(languageLabels) as PlatformLanguage[]).map((item) => (
@@ -825,7 +828,7 @@ function PlatformNav({ route, activePath, language }: { route: Route; activePath
 
   return (
     <nav className="platform-nav" aria-label="Learning platform navigation">
-      {mobile ? <label className="mobile-learning-nav">Learning Menu<select value={normalizedActivePath} onChange={event => route.navigate(event.target.value)}>
+      {mobile ? <label className="mobile-learning-nav"><span>{choose(language,"Learning メニュー","Learning Menu","Learning 選單")}</span><select value={normalizedActivePath} onChange={event => route.navigate(event.target.value)}>
         {!links.some(link => link.href === normalizedActivePath) && <option value={normalizedActivePath}>Learning</option>}
         {links.map((link, i) => <option key={link.href} value={link.href}>{language === "ja" ? ["学習メニュー","1on1日本語レッスン","英語発音コーチング","生徒ページ","レッスンレビュー"][i] : language === "zh-Hant" ? ["學習選單","1對1日語課程","英語發音指導","學員專區","課程評價"][i] : link.label}</option>)}
       </select></label> :
@@ -847,9 +850,16 @@ function PlatformNav({ route, activePath, language }: { route: Route; activePath
 }
 
 function LearningHome({ route, language }: { route: Route; language: PlatformLanguage }) {
+  const mobile = useMobileLayout();
+  const tr = (ja:string,en:string,zh:string) => choose(language,ja,en,zh);
   return (
     <div className="platform-stack">
-      <div className="platform-band">
+      {mobile ? <div className="learn-home-mobile">
+        <section><h2>{tr("学びたいことから選ぶ","Choose your learning path","選擇學習方向")}</h2>{lessonProducts.map(product => <a className="learn-row" key={product.kind} href={product.path} onClick={e => handleNav(e,product.path,route.navigate)}><div><strong>{product.copy[language].eyebrow}</strong><small>{product.kind === "japanese" ? tr("日常会話から仕事の日本語まで。","From everyday conversation to Japanese at work.","從日常會話到職場日語。") : tr("発音・リズムを、一対一で。","One-to-one practice in pronunciation and rhythm.","一對一練習發音與節奏。")}</small></div><ChevronRight size={18}/></a>)}</section>
+        <section className="learn-current"><h2>{tr("受講中の方","For current students","已報名的學員")}</h2><p>{tr("予約の確認・変更、次のレッスンのお申し込みはこちら。","View bookings, request changes and book your next lesson.","查看預約、提出變更，或預約下一堂課。")}</p><a className="button primary" href="/learning/student">{tr("生徒ページへ","Open student page","前往學員專區")}</a></section>
+        <div className="mobile-guide"><img src="/images/operator-profile.png" alt="Leo"/><div><strong>Leo / 請井 悠貴子</strong><small>Leo de Noir · Workaholic Owl</small></div></div>
+        <section><h2>{tr("受講までの流れ","Getting started","開始學習")}</h2><ol>{[tr("コースを選ぶ","Choose a course","選擇課程"),tr("生徒登録・購入希望を送信","Register and request a package","註冊並提出購課申請"),tr("講師からの案内に沿ってお支払い","Follow your payment instructions","依照付款資訊完成付款"),tr("購入反映後、空き枠から予約","Book an available time","確認堂數後預約時段")].map(step=><li key={step}>{step}</li>)}</ol><a href="/learning/reviews">{tr("レッスンレビューを見る","Read lesson reviews","查看課程評價")}</a></section>
+      </div> : <><div className="platform-band">
         <div>
           <h2>学習メニュー</h2>
           <p>1on1日本語レッスンと英語発音コーチングの内容・料金・受講方法を確認できます。目的や現在地に合わせて、必要なメニューをお選びください。</p>
@@ -872,6 +882,7 @@ function LearningHome({ route, language }: { route: Route; language: PlatformLan
           );
         })}
       </div>
+      </>}
       <div className="platform-card">
         <p className="eyebrow">App Information</p>
         <h3>Leo de Noir / Workaholic Owl Learning Menu</h3>
@@ -925,10 +936,12 @@ function LessonLanding({
   const availableCounts = selectedMenu?.purchaseCounts ?? [1];
   const priceSummary = selectedMenu ? buildPriceSummary(selectedMenu, bookingForm.deliveryMode, bookingForm.durationMinutes, bookingForm.lessonCount) : "";
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
+  const mobile = useMobileLayout();
+  const tr = (ja:string,en:string,zh:string) => choose(language,ja,en,zh);
 
   return (
     <div className="platform-stack">
-      <div className="lesson-landing">
+      {mobile ? <nav className="mobile-jump"><a href="#course-purchase">{tr("コース・料金","Courses","課程與費用")}</a><a href="#lesson-rules">{tr("レッスンルール","Lesson rules","課程規則")}</a><a href="#lesson-video-title">{tr("動画","Videos","影片")}</a></nav> : <><div className="lesson-landing">
         <div>
           <p className="eyebrow">{copy.eyebrow}</p>
           <h2>{copy.title}</h2>
@@ -950,6 +963,7 @@ function LessonLanding({
       </div>
 
       <LessonMenuGrid menus={menus} language={language} bookingForm={bookingForm} setBookingForm={setBookingForm} />
+      </>}
 
       <div className="platform-grid two">
         <div className="platform-column">
@@ -967,7 +981,7 @@ function LessonLanding({
           />
         </div>
 
-        <aside className="platform-card">
+        <aside className="platform-card" id="lesson-rules">
           <LessonRules language={language} lessonKind={product.kind} />
           <LessonVideoCarousel language={language} lessonKind={product.kind} />
           <p className="platform-note">{product.timezoneLabel}</p>
@@ -1225,11 +1239,12 @@ function LessonPurchaseCard({
 }) {
   const selectedMenuText = getMenuText(selectedMenu, language);
   const text = getLessonMenuLabelCopy(language);
+  const mobile = useMobileLayout();
 
   return (
     <section className="platform-card platform-form" id="course-purchase" tabIndex={-1}>
-      <h3>{text.purchaseTitle}</h3>
-      <p className="platform-muted">{text.purchaseLead}</p>
+      <h3>{mobile ? choose(language,"コース・料金","Courses & pricing","課程與費用") : text.purchaseTitle}</h3>
+      {!mobile && <p className="platform-muted">{text.purchaseLead}</p>}
       <label>
         {text.lessonMenu}
         <select
@@ -1251,8 +1266,11 @@ function LessonPurchaseCard({
           ))}
         </select>
       </label>
-      <p className="platform-note">{text.selected}: {selectedMenuText.category}：{selectedMenuText.name}</p>
-      <fieldset className="delivery-methods">
+      {mobile ? <p className="mobile-menu-desc">{selectedMenuText.description} {selectedMenuText.note}</p> : <p className="platform-note">{text.selected}: {selectedMenuText.category}：{selectedMenuText.name}</p>}
+      {mobile ? <div className="mobile-facts">
+        <label>{text.deliverySelectTitle}<select value={bookingForm.deliveryMode} onChange={e=>setBookingForm({...bookingForm,deliveryMode:e.target.value as DeliveryMode})}><option value="online">{text.online}</option><option value="inPerson">{text.inPerson}</option></select></label>
+        <label>{text.duration}<select value={bookingForm.durationMinutes} onChange={e=>setBookingForm({...bookingForm,durationMinutes:Number(e.target.value)})}>{availableDurations.map(n=><option key={n} value={n}>{n}{text.minutes}</option>)}</select></label>
+      </div> : <fieldset className="delivery-methods">
         <legend>{text.deliverySelectTitle}</legend>
         <label className={bookingForm.deliveryMode === "online" ? "active" : ""}>
           <input
@@ -1276,9 +1294,9 @@ function LessonPurchaseCard({
             <strong>{text.inPerson}</strong>
           </span>
         </label>
-      </fieldset>
+      </fieldset>}
       <div className="platform-grid two">
-        <label>
+        {!mobile && <label>
           {text.duration}
           <select value={bookingForm.durationMinutes} onChange={(event) => setBookingForm({ ...bookingForm, durationMinutes: Number(event.target.value) })}>
             {availableDurations.map((duration) => (
@@ -1287,8 +1305,8 @@ function LessonPurchaseCard({
               </option>
             ))}
           </select>
-        </label>
-        <label>
+        </label>}
+        {mobile ? <fieldset className="mobile-count-group"><legend>{text.count}</legend><div className="mobile-counts">{availableCounts.map(count => <button key={count} type="button" aria-pressed={bookingForm.lessonCount === count} onClick={() => setBookingForm({...bookingForm, lessonCount: count})}>{count}{text.lessons}</button>)}</div></fieldset> : <label>
           {text.count}
           <select value={bookingForm.lessonCount} onChange={(event) => setBookingForm({ ...bookingForm, lessonCount: Number(event.target.value) })}>
             {availableCounts.map((count) => (
@@ -1297,9 +1315,9 @@ function LessonPurchaseCard({
               </option>
             ))}
           </select>
-        </label>
+        </label>}
       </div>
-      <p className="price-preview">{priceSummary}</p>
+      {mobile ? <div className="mobile-total"><small>{choose(language,"合計","Total","合計")}</small><p><strong>{priceSummary.split(" / ")[0]}</strong><small> / {bookingForm.lessonCount}{text.lessons}</small></p></div> : <p className="price-preview">{priceSummary}</p>}
       {bookingForm.deliveryMode === "inPerson" ? (
         <p className="platform-note">{text.inPersonNote}</p>
       ) : null}
@@ -1872,6 +1890,8 @@ function LessonReviewPage({
     });
   }, [reviewSort, reviews]);
   const text = getReviewCopy(language);
+  const mobile = useMobileLayout();
+  const ReviewGroup = mobile ? "details" : "div";
 
   const submitReview = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1913,7 +1933,7 @@ function LessonReviewPage({
         <p className="platform-badge">{text.badge}</p>
       </div>
 
-      <form className="platform-card platform-form review-form-compact" onSubmit={submitReview}>
+      <ReviewGroup className="review-entry">{mobile && <summary>{text.formTitle}</summary>}<form className="platform-card platform-form review-form-compact" onSubmit={submitReview}>
         <div>
           <h3>{text.formTitle}</h3>
           <p className="platform-muted">{text.formLead}</p>
@@ -1946,7 +1966,7 @@ function LessonReviewPage({
           <textarea value={comment} rows={3} maxLength={3000} onChange={(event) => setComment(event.target.value)} required />
         </label>
         {reviewSubmitMessage ? <p className="platform-muted" role="status">{reviewSubmitMessage}</p> : null}
-      </form>
+      </form></ReviewGroup>
 
       <section className="platform-card">
         <div className="review-list-header">
@@ -3322,6 +3342,7 @@ function StudentDashboard({
   const isOwner = normalizedEmail === ownerEmail;
   const mobile = useMobileLayout();
   const [timelineDay, setTimelineDay] = useState("");
+  const [mobileTab, setMobileTab] = useState(0);
   const visibleBookings = bookings.filter((booking) => booking.studentEmail.toLowerCase() === normalizedEmail);
   const timeline = mobile && timelineDay ? visibleBookings.filter(booking => toDateKey(new Date(booking.requestedSlot)) === timelineDay) : visibleBookings;
   const openAvailabilitySlots = availabilitySlots.filter((slot) => !isAvailabilitySlotBooked(slot, bookings) && !overlapsWeeklyBlock(Date.parse(slot.start), Date.parse(slot.end)));
@@ -3564,12 +3585,12 @@ function StudentDashboard({
   }
 
   return (
-    <div className="platform-stack">
+    <div className="platform-stack student-live" data-tab={mobile ? mobileTab : undefined}>
       <div className="platform-band">
         <div>
           <p className="eyebrow">Student Dashboard</p>
-          <h2>{text.dashboardTitle}</h2>
-          <p>{text.dashboardLead}</p>
+          <h2>{mobile ? choose(language,"レッスンと予約","Lessons and bookings","課程與預約") : text.dashboardTitle}</h2>
+          <p>{mobile ? `${activeCustomer.name} / ${packageSummary.studentId}` : text.dashboardLead}</p>
         </div>
         <div className="student-session">
           <p className="platform-badge">{activeCustomer.email}</p>
@@ -3584,6 +3605,7 @@ function StudentDashboard({
         </div>
       </div>
 
+      {mobile && <nav className="mobile-student-tabs">{[choose(language,"予約状況","Bookings","預約"),choose(language,"空き時間","Availability","可用時段"),choose(language,"連絡","Requests","聯絡")].map((label,i)=>{const Icon=[CalendarDays,Clock,MessageSquare][i];return <button type="button" key={i} aria-pressed={mobileTab===i} onClick={()=>setMobileTab(i)}><Icon size={18}/>{label}</button>;})}</nav>}
       <div className="platform-grid three">
         <KpiCard label="StudentID" value={packageSummary.studentId} />
         <KpiCard label={text.customerStatus} value={formatCustomerStatus(activeCustomer.status, language)} />
@@ -3902,12 +3924,11 @@ function AvailabilityCalendar({
         <button type="button" onClick={() => moveMonth(1)} aria-label={getStudentPageCopy(language).nextMonth}>&gt;</button>
       </div>
       <AvailabilityCalendarLegend language={language} showBooked={showBookedLegend} />
-      {byDay && <label>{language === "ja" ? "空き枠のある日" : language === "en" ? "Available dates" : "可預約日期"}
-        <select value={availableDays.includes(pickedDay) ? pickedDay : availableDays[0] ?? ""} disabled={!availableDays.length} onChange={event => pickDay(event.target.value)}>
-          {!availableDays.length && <option value="">{language === "ja" ? "今月の空き枠はありません" : language === "en" ? "No available times this month" : "本月沒有可預約時段"}</option>}
-          {availableDays.map(day => <option key={day}>{day}</option>)}
-        </select>
-      </label>}
+      {byDay && <><div className="mobile-dates">{getWeekdayNames(language).map(d=><small key={d}>{d}</small>)}{cells.map((date,i)=>{
+        if (!date) return <span key={i}/>;
+        const key=toDateKey(date);
+        return <button type="button" key={key} disabled={!availableDays.includes(key)} aria-label={key} aria-pressed={key===(availableDays.includes(pickedDay)?pickedDay:availableDays[0])} onClick={()=>pickDay(key)}>{date.getDate()}</button>;
+      })}</div><strong>{(availableDays.includes(pickedDay)?pickedDay:availableDays[0]) ?? choose(language,"今月の空き枠はありません","No available times this month","本月沒有可預約時段")}</strong></>}
       <div className="calendar-weekdays">
         {getWeekdayNames(language).map((day) => <span key={day}>{day}</span>)}
       </div>

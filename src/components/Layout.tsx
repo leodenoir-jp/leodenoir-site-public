@@ -50,7 +50,7 @@ export function Layout({ children, route }: LayoutProps) {
           </nav>}
         </div>
       </header>
-      <main id="main-content">{children}</main>
+      <main id="main-content" data-page={route.path}>{children}</main>
       <Footer route={route} />
       <BackToTop />
     </>

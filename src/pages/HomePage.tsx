@@ -1,12 +1,16 @@
 import type { Route } from "../App";
 import { SectionHeader } from "../components/SectionHeader";
 import { Seo } from "../components/Seo";
+import { MobileHome } from "../components/MobileHome";
+import { useMobileLayout } from "../lib/useMobileLayout";
 import { ServiceCard } from "../components/ServiceCard";
 import { services } from "../data/services";
 import { siteConfig } from "../data/site";
 import { handleNav } from "../components/Layout";
 
 export function HomePage({ route }: { route: Route }) {
+  const mobile = useMobileLayout();
+  if (mobile) return <MobileHome />;
   const featured = services.filter((service) =>
     ["human-capital-consulting", "life-career-coaching", "online-japanese-lesson", "voice-production-narration"].includes(service.slug)
   );

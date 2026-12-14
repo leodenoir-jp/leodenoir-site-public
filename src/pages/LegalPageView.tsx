@@ -78,6 +78,7 @@ function renderListItem(item: LegalListItem) {
   return (
     <li key={item.text}>
       {item.text}
+      {item.priceLink && <>（<a href={item.priceLink}>コース・受講方法・回数別の料金を見る</a>）</>}
       <ul>
         {item.children.map((child) => (
           <li key={child}>{child}</li>

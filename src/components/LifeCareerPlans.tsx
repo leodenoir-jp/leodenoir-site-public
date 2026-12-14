@@ -5,68 +5,7 @@ import { useState } from "react";
 import type { Route } from "../App";
 import { handleNav } from "./Layout";
 
-const plans = [
-  {
-    tier: "梅",
-    name: "初月限定トライアル",
-    english: "TRIAL",
-    price: "30,000",
-    term: "初月",
-    direction: "今の自分を知り、まず動き出す",
-    planning: "初期行動計画",
-    review: "隔週",
-    chat: "週1件まで",
-    cta: "まずは試す",
-    audience: "新規・初月だけ",
-    totalPlanning: "初回90分",
-    regularSessions: "月2回",
-    reviewDetail: "2週間に1回",
-    horizon: "最初の30〜90日",
-    planDetail: "今の課題を整理し、最初の一歩を具体化",
-    chatDetail: "週1件",
-    strategy: "対象外"
-  },
-  {
-    tier: "竹",
-    name: "スタンダード",
-    english: "STANDARD",
-    price: "50,000",
-    term: "月",
-    direction: "3ヶ月先の変化を積み重ねる",
-    planning: "3ヶ月・フェーズ単位",
-    review: "毎週",
-    chat: "平日9〜17時",
-    cta: "着実に取り組む",
-    audience: "継続伴走",
-    totalPlanning: "初回90分",
-    regularSessions: "月4回",
-    reviewDetail: "週1回",
-    horizon: "おおむね3ヶ月",
-    planDetail: "段階ごとの目標と取り組みを設計",
-    chatDetail: "平日対応",
-    strategy: "対象外"
-  },
-  {
-    tier: "松",
-    name: "プレミアム",
-    english: "PREMIUM",
-    price: "75,000",
-    term: "月",
-    direction: "1年先の未来から、今を逆算する",
-    planning: "6〜12ヶ月・月別単位",
-    review: "最大週2回",
-    chat: "土日祝も対応・優先返信",
-    cta: "集中的に取り組む",
-    audience: "集中伴走",
-    totalPlanning: "初回90分",
-    regularSessions: "月最大8回",
-    reviewDetail: "週最大2回",
-    horizon: "6〜12ヶ月",
-    planDetail: "長期目標を月別・週別の行動へ具体化",
-    chatDetail: "土日祝対応・優先返信",
-    strategy: "+5,000円／月"
-  }
-] as const;
+import { plans } from "../data/lifeCareerPlans";
 
 const cardFacts = [
   ["60分面談", "regularSessions"],

@@ -61,9 +61,9 @@ test("PayPay purchase offers can be billed only in JPY", () => {
   assert.equal(isPaymentCurrencySupported("BankTransfer", "JPY"), true);
 });
 
-test("Japanese lessons use the requested 38 USD rate with six courses excluded", () => {
+test("Japanese lessons retain their course rates and the 25-minute online trial costs exactly 15 USD", () => {
   const expectedPrices = {
-    "jp-trial": 38,
+    "jp-trial": 15,
     "jp-free-talk": 30,
     "jp-daily-conversation": 38,
     "jp-travel-conversation": 38,
@@ -89,7 +89,13 @@ test("Japanese lessons use the requested 38 USD rate with six courses excluded",
       assert.deepEqual(menu.purchaseCounts, [1, 4, 8, 10, 12, 20], menu.id);
     }
   }
-  assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[0].unitPrice, "PayPay", "USD").finalCustomerPrice, 40);
+  const trial = japaneseLessonMenus.find(menu => menu.id === "jp-trial");
+  assert.deepEqual(trial.durations, [25]);
+  assert.deepEqual(trial.purchaseCounts, [1]);
+  assert.equal(trial.unitMinutes, 25);
+  for (const method of ["PayPay", "BankTransfer"]) {
+    assert.equal(getPaymentPricingBreakdown(trial.unitPrice, method, trial.currency, trial.pricingReferenceRate).finalCustomerPrice, 15);
+  }
   assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[1].unitPrice, "PayPay", "USD").finalCustomerPrice, 32);
   assert.equal(getPaymentPricingBreakdown(40, "PayPay", "USD").finalCustomerPrice, 42);
 });

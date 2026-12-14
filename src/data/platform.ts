@@ -247,7 +247,8 @@ export const japaneseLessonMenus: LessonMenu[] = [
     name: "体験レッスン",
     description: "現在の日本語レベル、学習目的、課題を確認する初回向けレッスンです。",
     currency: "USD",
-    unitPrice: 38,
+    unitPrice: 15,
+    pricingReferenceRate: 0,
     unitMinutes: 25,
     durations: [25],
     purchaseCounts: [1]

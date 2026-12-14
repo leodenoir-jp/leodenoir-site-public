@@ -1,8 +1,14 @@
+import { services, type Service } from "./services";
+import { plans } from "./lifeCareerPlans";
+import { englishPronunciationMenus, japaneseLessonMenus, type LessonMenu } from "./platform";
+import { getPaymentPricingBreakdown } from "../config/paymentPricing";
+
 export type LegalListItem =
   | string
   | {
       text: string;
       children: string[];
+      priceLink?: string;
     };
 
 export type LegalBlock =
@@ -17,6 +23,36 @@ export type LegalPage = {
   description: string;
   body: LegalBlock[];
 };
+
+function onlinePrice(menu: LessonMenu, count: number) {
+  const price = getPaymentPricingBreakdown(menu.unitPrice * count, "PayPay", menu.currency, menu.pricingReferenceRate).finalCustomerPrice;
+  return price.toLocaleString("ja-JP") + (menu.currency === "JPY" ? "円" : " USD");
+}
+
+function servicePriceItem(service: Service): LegalListItem {
+  const text = service.title;
+  switch (service.slug) {
+    case "life-career-coaching":
+      return { text, children: plans.map(plan =>
+        `${plan.tier}・${plan.name}：${plan.term === "初月" ? "初月" : "月額"} ${plan.price}円` +
+        (plan.strategy === "対象外" ? "" : `（専用戦略書オプション：${plan.strategy}）`)
+      ) };
+    case "tarot-card-reading":
+      return { text, children: service.priceItems ?? [] };
+    case "online-japanese-lesson":
+      return { text, priceLink: "/learning/japanese", children: japaneseLessonMenus
+        .filter(menu => ["jp-trial", "jp-free-talk", "jp-daily-conversation"].includes(menu.id))
+        .map(menu => `オンライン料金例：${menu.name}（${menu.unitMinutes}分・1回）${onlinePrice(menu, 1)}`) };
+    case "english-pronunciation-coaching":
+      return { text, priceLink: "/learning/english", children: englishPronunciationMenus.map(menu => {
+        const count = menu.purchaseCounts[0];
+        return `オンライン：${menu.name}（${menu.unitMinutes}分）${onlinePrice(menu, count)}` +
+          (count > 1 ? `（1回あたり ${onlinePrice(menu, 1)}）` : "");
+      }) };
+    default:
+      return `${text}：${service.price}`;
+  }
+}
 
 export const legalPages: LegalPage[] = [
   {
@@ -399,21 +435,7 @@ export const legalPages: LegalPage[] = [
       { type: "paragraph", text: "主なサービス料金は以下のとおりです。" },
       {
         type: "unorderedList",
-        items: [
-          "人的資本経営コンサルティング：応相談",
-          "ビジネス研修設計：応相談",
-          "ビジネス研修講師：応相談",
-          "ライフ=キャリアコーチング：月額 75,000円",
-          "個別カウンセリング：50分 9,000円",
-          {
-            text: "タロットカード鑑定：",
-            children: ["オンライン鑑定：50分 4,000円（冒頭20分はヒアリング）", "対面鑑定：50分 16,000円＋交通費", "メール鑑定：1通 3,500円"]
-          },
-          "1on1日本語レッスン：Learningページに記載",
-          "英語発音コーチング：Learningページに記載",
-          "不動産終活相談：30分 1,000円",
-          "音声制作・ナレーション：応相談"
-        ]
+        items: services.map(servicePriceItem)
       },
       { type: "heading", text: "商品代金以外に必要な料金" },
       { type: "paragraph", text: "サービス内容により、以下の費用が発生する場合があります。" },

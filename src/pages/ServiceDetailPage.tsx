@@ -72,7 +72,6 @@ export function ServiceDetailPage({ route }: { route: Route }) {
         </div>
       </section>
       {mobile && <>
-        <div className="mobile-guide"><img src="/images/operator-profile.png" alt="Leo"/><div><strong>{choose(language,"Leo / 請井 悠貴子","Leo / Yukiko Ukei","Leo / 請井悠貴子")}</strong><small>Leo de Noir · Workaholic Owl</small></div></div>
         <nav className="mobile-jump"><a href="#m-overview">{choose(language,"概要","Overview","概要")}</a><a href="#m-prices">{choose(language,"料金・内容","Details","費用與內容")}</a><a href="#m-info">{choose(language,"ご案内","Before booking","申請須知")}</a></nav>
         <section className="mobile-band" id="m-overview"><h2>{t("サービス概要")}</h2><p>{service.summary}</p><div className="mobile-actions"><a className="button secondary" href={'/contact?service='+service.slug}>{t("問い合わせる")}</a><a className="button primary" href={service.externalUrl || '/contact?service='+service.slug}>{hasBookingPage ? t("予約する") : service.externalUrl ? (service.externalUrl.startsWith("/learning") ? t("Learningページで確認する") : t("外部サイトで確認する")) : choose(language,"この内容で相談","Discuss this service","諮詢此服務")}</a></div></section>
         <section className="mobile-band" id="m-prices"><h2>{choose(language,"料金・サービス内容","Pricing & service details","費用與服務內容")}</h2>

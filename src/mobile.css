@@ -1,0 +1,65 @@
+.contact-fields:not([hidden]) { display: contents; }
+.mobile-about-links { display: none; }
+@media (max-width: 640px) {
+  .background-block, .platform-card, .contact-aside { overflow-wrap: anywhere; }
+  .mobile-plan-picker { display: flex; gap: 6px; margin-block: 16px; }
+  .mobile-plan-picker button { flex: 1; padding: 8px 2px; min-height: 46px; color: #e7c782; background: transparent; border: 1px solid #957947; }
+  .mobile-plan-picker button[aria-pressed=true] { color: #201a10; background: #e7c782; }
+  .mobile-about-links { display: flex; flex-wrap: wrap; gap: 8px; order: 1; }
+  .mobile-about-links a { min-height: 44px; align-content: center; font-size: 14px; }
+  .section-header[id] { scroll-margin-top: 80px; }
+  .mobile-menu-toggle { width: 44px; display: grid; place-content: center; }
+  .contact-review-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+  html[lang] .site-header .header-inner { flex-flow: row wrap; align-items: center; justify-content: space-between; padding-block: 8px; min-height: 60px; gap: 6px; }
+  .site-header .brand-logo { width: 40px; height: 40px; }
+  .mobile-menu-toggle, .mobile-categories button { min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; padding: 8px 12px; }
+  .site-header .header-inner .main-nav { display: grid; flex: 1 0 100%; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .main-nav a, .page-language-options button, .button, .calendar-toolbar button { min-height: 44px; align-content: center; }
+  .section { padding-block: 32px; }
+  .page-hero, .hero-inner { padding-block: 30px; }
+  .hero-inner { gap: 24px; }
+  .hero-panel { padding: 16px; }
+  .hero-panel p { font-size: 22px; margin-bottom: 10px; }
+  .hero-panel ul { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  .hero-panel li { padding: 6px; }
+  .hero-copy h1, .page-hero h1 { font-size: 28px; line-height: 1.45; text-wrap: balance; overflow-wrap: anywhere; }
+  .page-hero:has(.page-language-control) { padding-bottom: 30px; }
+  .page-hero:has(.page-language-control) > .container { display: flex; flex-direction: column; }
+  .page-intro-top:has(.page-language-control) { display: contents; }
+  .page-language-control { position: static; order: 2; margin-top: 12px; align-self: flex-end; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 100%; }
+  .page-language-options button { min-width: 0; padding-inline: 10px; }
+  .profile-layout { align-items: start; gap: 16px; }
+  .profile-layout > img { width: 104px; height: 120px; object-fit: cover; object-position: center 22%; }
+  .mobile-categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding-top: 20px; }
+  .mobile-categories button[aria-pressed=true] { background: var(--navy); color: white; }
+  .service-grid .service-card { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 6px 14px; padding: 14px; }
+  .service-grid .service-card > img { grid-column: 1; grid-row: 1 / span 5; width: 64px; height: 72px; margin: 0; object-fit: cover; }
+  .service-grid .service-card > :not(img) { grid-column: 2; margin: 0; min-width: 0; }
+  .service-detail-hero .two-column, .counseling-hero .two-column { grid-template-columns: minmax(0,1fr) 70px; gap: 12px; }
+  .service-detail-hero .two-column img, .counseling-hero .two-column img { width: 70px; height: 80px; object-fit: cover; }
+  .mobile-detail summary { padding-block: 12px; font-weight: 700; }
+  .detail-layout .detail-side { grid-row: 1; }
+  .contact-form fieldset, .platform-grid > *, .platform-stack > *, .platform-card, .contact-layout > * { min-width: 0; }
+  .contact-form .inline-choice { min-height: 44px; align-items: center; }
+  main :is(select,textarea,input:not([type=radio],[type=checkbox],[type=range])) { max-width: 100%; font-size: 16px; }
+  .mobile-learning-nav, .mobile-slot-picker label { display: grid; width: 100%; gap: 5px; font-size: 13px; font-weight: 700; }
+  .mobile-learning-nav select, .mobile-slot-picker select { width: 100%; min-height: 48px; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; color: var(--ink); background: var(--surface); }
+  .platform-switcher { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  .platform-switcher button { min-height: 44px; }
+  .platform-card { padding: 16px; }
+  .student-date-calendar .calendar-grid, .student-date-calendar .calendar-weekdays { grid-template-columns: repeat(7,minmax(0,1fr)); }
+  .student-date-calendar .calendar-cell.has-lesson { padding: 0; }
+  .mobile-lesson-date { width: 100%; min-height: 44px; background: #edf4ef; color: #315443; border: 0; font-weight: 700; }
+  .mobile-lesson-date[aria-pressed=true] { background: #315443; color: white; }
+  .platform-stack:has(.student-booking-overview) > .platform-grid.three { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .platform-stack:has(.student-booking-overview) > .platform-grid.three > * { padding: 8px; overflow-wrap: anywhere; }
+  .booking-calendar:not(.student-date-calendar) .calendar-grid, .tarot-calendar .tarot-month-grid { min-width: 0; grid-template-columns: minmax(0,1fr); }
+  .booking-calendar:not(.student-date-calendar) .calendar-weekdays, .tarot-calendar .tarot-weekday,
+  .booking-calendar:not(.student-date-calendar) .calendar-cell.blank, .tarot-calendar .tarot-day.empty { display: none; }
+  .booking-calendar:not(.student-date-calendar) .calendar-cell, .tarot-calendar .tarot-day { min-height: 0; display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 8px; align-content: start; padding: 8px; }
+  .calendar-cell:has(.calendar-day-entries:empty):not([data-all-day-hold]), .tarot-day:has(.calendar-day-entries:empty):not([data-all-day-hold]) { display: none!important; }
+  .calendar-day-entries { min-width: 0; }
+  .calendar-day-entries button, .calendar-overflow-list button { min-height: 44px; }
+  .calendar-day-entries .calendar-booking { font-size: 13px; }
+  .mobile-slot-picker .calendar-grid { margin-top: 12px; }
+}

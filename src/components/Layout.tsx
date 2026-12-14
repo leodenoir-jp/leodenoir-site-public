@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { useMobileLayout } from "../lib/useMobileLayout";
 import { BackToTop } from "./BackToTop";
 import { choose, useSiteLanguage } from "../lib/siteLanguage";
 import { useSiteText } from "../data/siteUi";
@@ -15,6 +17,9 @@ export function Layout({ children, route }: LayoutProps) {
   const t = useSiteText();
   const { language } = useSiteLanguage();
   const multilingual = route.path === "/about" || route.path.startsWith("/services") || route.path === "/contact";
+  const mobile = useMobileLayout();
+  const [menu, setMenu] = useState(false);
+  useEffect(() => setMenu(false), [route.path, mobile]);
   useEffect(() => { document.documentElement.lang = multilingual || route.path.startsWith("/learning") ? language : "ja"; }, [language, route.path, multilingual]);
   return (
     <>
@@ -30,7 +35,8 @@ export function Layout({ children, route }: LayoutProps) {
               <small>{siteConfig.organization}</small>
             </span>
           </a>
-          <nav className="main-nav" aria-label={t("メインナビゲーション")}>
+          {mobile && <button type="button" className="mobile-menu-toggle" aria-label={t("メインナビゲーション")} aria-expanded={menu} aria-controls="site-menu" onClick={() => setMenu(!menu)}>{menu ? <X size={20} /> : <Menu size={20} />}</button>}
+          {(!mobile || menu) && <nav id="site-menu" className="main-nav" aria-label={t("メインナビゲーション")} onClick={() => setMenu(false)}>
             {siteConfig.navItems.map((item) => (
               <a
                 key={item.href}
@@ -41,7 +47,7 @@ export function Layout({ children, route }: LayoutProps) {
                 {t(item.label)}
               </a>
             ))}
-          </nav>
+          </nav>}
         </div>
       </header>
       <main id="main-content">{children}</main>

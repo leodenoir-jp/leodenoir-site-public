@@ -1,5 +1,6 @@
 import { PageLanguageHeader } from "../components/PageLanguageHeader";
 import { useSiteLanguage } from "../lib/siteLanguage";
+import { useMobileLayout } from "../lib/useMobileLayout";
 import { localizeService } from "../data/servicesLocalized";
 import { tarotTermsLocalized } from "../data/tarotTermsLocalized";
 import { useSiteText } from "../data/siteUi";
@@ -12,6 +13,7 @@ import { getServiceBySlug } from "../data/services";
 import { tarotContactTerms, tarotEmailTerms } from "../data/tarotTerms";
 
 export function ServiceDetailPage({ route }: { route: Route }) {
+  const mobile = useMobileLayout();
   const t = useSiteText();
   const { language } = useSiteLanguage();
   const slug = route.path.replace("/services/", "");
@@ -126,7 +128,7 @@ export function ServiceDetailPage({ route }: { route: Route }) {
             <p className="category-label">{t(service.category)}</p>
             <h2>{t("問い合わせ")}</h2>
             <p>{t("内容が固まっていない段階でも、まずはお問い合わせフォームからご相談ください。")}</p>
-            <a className={`button ${hasBookingPage ? "secondary" : "primary"}`} href="/contact" onClick={(event) => handleNav(event, "/contact", route.navigate)}>
+            <a className={`button ${hasBookingPage ? "secondary" : "primary"}`} href={mobile ? `/contact?service=${service.slug}` : "/contact"} onClick={(event) => handleNav(event, event.currentTarget.getAttribute("href")!, route.navigate)}>
               {t("問い合わせる")}
             </a>
             {service.externalUrl ? (
@@ -150,6 +152,8 @@ export function ServiceDetailPage({ route }: { route: Route }) {
 }
 
 function DetailSection({ title, children }: { title: string; children: ReactNode }) {
+  const mobile = useMobileLayout();
+  if (mobile) return <details className="detail-section mobile-detail"><summary>{title}</summary>{children}</details>;
   return (
     <section className="detail-section">
       <h2>{title}</h2>

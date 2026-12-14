@@ -1,5 +1,6 @@
 ﻿import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Route } from "../App";
+import { useMobileLayout } from "../lib/useMobileLayout";
 import { handleNav } from "../components/Layout";
 import { Seo } from "../components/Seo";
 import { LessonReviewText } from "../components/LessonReviewText";
@@ -746,7 +747,7 @@ export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
 
       <section className="section platform-section">
         <div className="container">
-          <PlatformNav route={route} activePath={route.path} />
+          <PlatformNav route={route} activePath={route.path} language={language} />
           {mode === "learning" ? (
             <LearningHome route={route} language={language} />
           ) : mode === "reviews" ? (
@@ -811,7 +812,8 @@ export function LearningPlatformPage({ route }: LearningPlatformPageProps) {
   );
 }
 
-function PlatformNav({ route, activePath }: { route: Route; activePath: string }) {
+function PlatformNav({ route, activePath, language }: { route: Route; activePath: string; language: PlatformLanguage }) {
+  const mobile = useMobileLayout();
   const normalizedActivePath = activePath === "/platform" ? "/learning/student" : activePath;
   const links = [
     { href: "/learning", label: "Summary" },
@@ -823,7 +825,11 @@ function PlatformNav({ route, activePath }: { route: Route; activePath: string }
 
   return (
     <nav className="platform-nav" aria-label="Learning platform navigation">
-      {links.map((link) => (
+      {mobile ? <label className="mobile-learning-nav">Learning Menu<select value={normalizedActivePath} onChange={event => route.navigate(event.target.value)}>
+        {!links.some(link => link.href === normalizedActivePath) && <option value={normalizedActivePath}>Learning</option>}
+        {links.map((link, i) => <option key={link.href} value={link.href}>{language === "ja" ? ["学習メニュー","1on1日本語レッスン","英語発音コーチング","生徒ページ","レッスンレビュー"][i] : language === "zh-Hant" ? ["學習選單","1對1日語課程","英語發音指導","學員專區","課程評價"][i] : link.label}</option>)}
+      </select></label> :
+      links.map((link) => (
         <a
           key={link.href}
           className={normalizedActivePath === link.href ? "active" : ""}
@@ -3314,7 +3320,10 @@ function StudentDashboard({
   }, [authStatus, authStatusMessage]);
   const normalizedEmail = studentEmail.toLowerCase();
   const isOwner = normalizedEmail === ownerEmail;
+  const mobile = useMobileLayout();
+  const [timelineDay, setTimelineDay] = useState("");
   const visibleBookings = bookings.filter((booking) => booking.studentEmail.toLowerCase() === normalizedEmail);
+  const timeline = mobile && timelineDay ? visibleBookings.filter(booking => toDateKey(new Date(booking.requestedSlot)) === timelineDay) : visibleBookings;
   const openAvailabilitySlots = availabilitySlots.filter((slot) => !isAvailabilitySlotBooked(slot, bookings) && !overlapsWeeklyBlock(Date.parse(slot.start), Date.parse(slot.end)));
   const activeProfile = studentProfiles.find((profile) => profile.email.toLowerCase() === normalizedEmail);
   const activeCustomer = normalizedEmail === customer.email.toLowerCase()
@@ -3591,18 +3600,21 @@ function StudentDashboard({
             <h3>{text.bookingCalendarTitle}</h3>
             <BookingCalendar
               month={calendarMonth}
-              setMonth={setCalendarMonth}
+              setMonth={month => { setCalendarMonth(month); setTimelineDay(""); }}
               bookings={visibleBookings}
               onSelectBooking={setSelectedBooking}
               language={language}
               dateOnly
+              onPickDay={mobile ? setTimelineDay : undefined}
+              pickedDay={timelineDay}
             />
           </div>
           <div className="student-booking-timeline">
             <h3>{text.bookingTimelineTitle}</h3>
-            {visibleBookings.length > 0 ? (
+            {mobile && timelineDay && <button type="button" className="button secondary" onClick={() => setTimelineDay("")}>{timelineDay} ×</button>}
+            {timeline.length > 0 ? (
               <div className="booking-tile-scroll" aria-label={text.bookingTimelineTitle}>
-                {visibleBookings.map((booking) => (
+                {timeline.map((booking) => (
                   <BookingSummaryTile key={booking.id} booking={booking} language={language} onSelect={setSelectedBooking} />
                 ))}
               </div>
@@ -3729,7 +3741,9 @@ function BookingCalendar({
   busySlots = [],
   onSelectBooking,
   language = "ja",
-  dateOnly = false
+  dateOnly = false,
+  pickedDay,
+  onPickDay
 }: {
   month: Date;
   setMonth: (month: Date) => void;
@@ -3738,6 +3752,8 @@ function BookingCalendar({
   onSelectBooking: (booking: BookingRecord) => void;
   language?: PlatformLanguage;
   dateOnly?: boolean;
+  pickedDay?: string;
+  onPickDay?: (day: string) => void;
 }) {
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
@@ -3770,7 +3786,7 @@ function BookingCalendar({
             const hasLesson = bookedDates?.has(dateKey) ?? false;
             return (
               <div className={`calendar-cell${date ? "" : " blank"}${hasLesson ? " has-lesson" : ""}`} key={dateKey}>
-                {date ? <span className="calendar-date" aria-label={hasLesson ? `${date.getDate()} - ${getStudentPageCopy(language).bookingTimelineTitle}` : undefined}>{date.getDate()}</span> : null}
+                {date && hasLesson && onPickDay ? <button className="mobile-lesson-date" type="button" aria-pressed={pickedDay === dateKey} aria-label={`${dateKey} - ${getStudentPageCopy(language).bookingTimelineTitle}`} onClick={() => onPickDay(dateKey)}>{date.getDate()}</button> : date ? <span className="calendar-date" aria-label={hasLesson ? `${date.getDate()} - ${getStudentPageCopy(language).bookingTimelineTitle}` : undefined}>{date.getDate()}</span> : null}
               </div>
             );
           }
@@ -3858,6 +3874,13 @@ function AvailabilityCalendar({
   slotActionLabel?: string;
   language?: PlatformLanguage;
 }) {
+  const mobile = useMobileLayout();
+  const [pickedDay, pickDay] = useState("");
+  const byDay = mobile && !showBookedLegend;
+  const availableDays = byDay ? [...new Set(slots.filter(slot => {
+    const date = new Date(slot.start);
+    return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth() && !overlapsWeeklyBlock(Date.parse(slot.start), Date.parse(slot.end));
+  }).map(slot => toDateKey(new Date(slot.start))))].sort() : [];
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const firstDay = new Date(year, monthIndex, 1);
@@ -3872,13 +3895,19 @@ function AvailabilityCalendar({
   };
 
   return (
-    <div className="booking-calendar availability-calendar">
+    <div className={`booking-calendar availability-calendar${byDay ? " mobile-slot-picker" : ""}`}>
       <div className="calendar-toolbar">
         <button type="button" onClick={() => moveMonth(-1)} aria-label={getStudentPageCopy(language).previousMonth}>&lt;</button>
         <strong>{formatCalendarMonth(year, monthIndex, language)}</strong>
         <button type="button" onClick={() => moveMonth(1)} aria-label={getStudentPageCopy(language).nextMonth}>&gt;</button>
       </div>
       <AvailabilityCalendarLegend language={language} showBooked={showBookedLegend} />
+      {byDay && <label>{language === "ja" ? "空き枠のある日" : language === "en" ? "Available dates" : "可預約日期"}
+        <select value={availableDays.includes(pickedDay) ? pickedDay : availableDays[0] ?? ""} disabled={!availableDays.length} onChange={event => pickDay(event.target.value)}>
+          {!availableDays.length && <option value="">{language === "ja" ? "今月の空き枠はありません" : language === "en" ? "No available times this month" : "本月沒有可預約時段"}</option>}
+          {availableDays.map(day => <option key={day}>{day}</option>)}
+        </select>
+      </label>}
       <div className="calendar-weekdays">
         {getWeekdayNames(language).map((day) => <span key={day}>{day}</span>)}
       </div>
@@ -3887,6 +3916,7 @@ function AvailabilityCalendar({
           const dateKey = date ? toDateKey(date) : `blank-${index}`;
           const dayBusy = date ? getBusySlotsForDate(busySlots, dateKey) : [];
           const daySlots = date ? slots.filter((slot) => toDateKey(new Date(slot.start)) === dateKey && !overlapsWeeklyBlock(Date.parse(slot.start), Date.parse(slot.end))) : [];
+          if (byDay && dateKey !== (availableDays.includes(pickedDay) ? pickedDay : availableDays[0])) return null;
           const dayEntries = date ? [
             ...dayBusy.map((range) => ({
               key: `busy-${range.key}`,
@@ -5217,4 +5247,3 @@ function isLessonNoteAutoCompleted(value: string) {
   if (Number.isNaN(lessonDate.getTime())) return false;
   return Date.now() >= lessonDate.getTime() + 3 * 24 * 60 * 60 * 1000;
 }
-

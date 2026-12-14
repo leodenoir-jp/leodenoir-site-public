@@ -1,5 +1,6 @@
 import { useSiteLanguage } from "../lib/siteLanguage";
 import { useSiteText } from "../data/siteUi";
+import { useMobileLayout } from "../lib/useMobileLayout";
 import { useState } from "react";
 import type { Route } from "../App";
 import { handleNav } from "./Layout";
@@ -89,6 +90,8 @@ export function LifeCareerPlans({ route }: { route: Route }) {
   const t = useSiteText();
   const { language } = useSiteLanguage();
   const [showComparison, setShowComparison] = useState(false);
+  const mobile = useMobileLayout();
+  const [planIndex, setPlanIndex] = useState(1);
 
   return (
     <section className="career-plans" aria-labelledby="career-plans-title">
@@ -100,8 +103,9 @@ export function LifeCareerPlans({ route }: { route: Route }) {
           <span className="career-plans-ornament" aria-hidden="true">◆</span>
         </div>
 
+        {mobile && <div className="mobile-plan-picker">{plans.map((plan,i) => <button type="button" key={plan.tier} aria-pressed={i === planIndex} onClick={() => setPlanIndex(i)}>{plan.tier} · {plan.english}</button>)}</div>}
         <div className="career-plan-grid">
-          {plans.map((plan) => (
+          {plans.filter((_,i) => !mobile || i === planIndex).map((plan) => (
             <article className={`career-plan ${plan.tier === "松" ? "career-plan-featured" : ""}`} key={plan.tier}>
               <div className="career-plan-emblem" aria-hidden="true">{plan.tier}</div>
               <p className="career-plan-english">{plan.english}</p>

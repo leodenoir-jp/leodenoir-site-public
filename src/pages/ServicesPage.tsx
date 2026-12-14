@@ -1,4 +1,6 @@
 import { PageLanguageHeader } from "../components/PageLanguageHeader";
+import { useState } from "react";
+import { useMobileLayout } from "../lib/useMobileLayout";
 import { useSiteLanguage } from "../lib/siteLanguage";
 import { localizeService } from "../data/servicesLocalized";
 import { useSiteText } from "../data/siteUi";
@@ -11,6 +13,8 @@ import { serviceCategories, services } from "../data/services";
 export function ServicesPage({ route }: { route: Route }) {
   const t = useSiteText();
   const { language } = useSiteLanguage();
+  const mobile = useMobileLayout();
+  const [selected, setSelected] = useState(serviceCategories[0]);
   return (
     <>
       <Seo title="Services" description={t("法人向け、個人向け、教育、制作依頼の各サービスを一覧で紹介します。")} />
@@ -21,7 +25,10 @@ export function ServicesPage({ route }: { route: Route }) {
           <p>{t("目的別にサービスを整理しています。カードを選択すると詳細ページへ移動します。")}</p>
         </div>
       </section>
-      {serviceCategories.map((category) => (
+      {mobile && <nav className="container mobile-categories" aria-label={t("相談・依頼できること")}>{serviceCategories.map(category =>
+        <button key={category} aria-pressed={selected === category} onClick={() => setSelected(category)}>{t(category)}</button>
+      )}</nav>}
+      {serviceCategories.filter(category => !mobile || selected === category).map((category) => (
         <section className="section" key={category}>
           <div className="container">
             <SectionHeader title={t(category)} />

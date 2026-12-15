@@ -710,7 +710,8 @@ html[lang="en"] .career-plan-facts > div { grid-template-columns: minmax(0, 1fr)
 
 .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 800px;
   gap: 44px;
   align-items: start;
 }

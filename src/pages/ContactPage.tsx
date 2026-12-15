@@ -6,7 +6,6 @@ import { useSiteText } from "../data/siteUi";
 import { type FormEvent, useState } from "react";
 import { Seo } from "../components/Seo";
 import { services } from "../data/services";
-import { siteConfig } from "../data/site";
 import { useMobileLayout } from "../lib/useMobileLayout";
 
 export function ContactPage() {
@@ -132,10 +131,6 @@ export function ContactPage() {
             {mobile && review && <section aria-live="polite"><h2>{language === "ja" ? "送信内容の確認" : language === "en" ? "Review your inquiry" : "確認聯絡內容"}</h2>{review.map((value,i) => <p className="contact-review-line" key={i}>{value}</p>)}<button className="button secondary" type="button" disabled={status === "sending"} onClick={() => setReview(null)}>{language === "ja" ? "修正する" : language === "en" ? "Edit" : "修改"}</button></section>}
             <button className="button primary" type="submit" disabled={status === "sending"}>{status === "sending" ? t("送信中") : mobile && !review ? (language === "ja" ? "入力内容を確認" : language === "en" ? "Review inquiry" : "確認內容") : t("送信する")}</button>
           </form>
-          <aside className="contact-aside">
-            <h2>{t("送信先")}</h2>
-            <p>{siteConfig.contactEmail}</p>
-          </aside>
         </div>
       </section>
     </>

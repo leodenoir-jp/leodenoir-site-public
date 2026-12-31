@@ -6,6 +6,7 @@ import { CalendarDays, ChevronRight, Clock, MessageSquare } from "lucide-react";
 import { handleNav } from "../components/Layout";
 import { Seo } from "../components/Seo";
 import { LessonReviewText } from "../components/LessonReviewText";
+import { LearningReports } from "../components/LearningReports";
 import { BusyCalendarSlot, getBusySlotsForDate, type BusySlot } from "../components/BusyCalendarSlots";
 import { overlapsWeeklyBlock } from "../../shared/weeklyBlocks.js";
 import { AvailabilityCalendarLegend, CalendarDayEntries } from "../components/CalendarDayEntries";
@@ -856,6 +857,7 @@ function LearningHome({ route, language }: { route: Route; language: PlatformLan
     <div className="platform-stack">
       {mobile ? <div className="learn-home-mobile">
         <section><h2>{tr("学びたいことから選ぶ","Choose your learning path","選擇學習方向")}</h2>{lessonProducts.map(product => <a className="learn-row" key={product.kind} href={product.path} onClick={e => handleNav(e,product.path,route.navigate)}><div><strong>{product.copy[language].eyebrow}</strong><small>{product.kind === "japanese" ? tr("日常会話から仕事の日本語まで。","From everyday conversation to Japanese at work.","從日常會話到職場日語。") : tr("発音・リズムを、一対一で。","One-to-one practice in pronunciation and rhythm.","一對一練習發音與節奏。")}</small></div><ChevronRight size={18}/></a>)}</section>
+        <LearningReports language={language} />
         <section className="learn-current"><h2>{tr("受講中の方","For current students","已報名的學員")}</h2><p>{tr("予約の確認・変更、次のレッスンのお申し込みはこちら。","View bookings, request changes and book your next lesson.","查看預約、提出變更，或預約下一堂課。")}</p><a className="button primary" href="/learning/student">{tr("生徒ページへ","Open student page","前往學員專區")}</a></section>
         <div className="mobile-guide"><img src="/images/operator-profile.png" alt="Leo"/><div><strong>Leo / 請井 悠貴子</strong><small>Leo de Noir · Workaholic Owl</small></div></div>
         <section><h2>{tr("受講までの流れ","Getting started","開始學習")}</h2><ol>{[tr("コースを選ぶ","Choose a course","選擇課程"),tr("生徒登録・購入希望を送信","Register and request a package","註冊並提出購課申請"),tr("講師からの案内に沿ってお支払い","Follow your payment instructions","依照付款資訊完成付款"),tr("購入反映後、空き枠から予約","Book an available time","確認堂數後預約時段")].map(step=><li key={step}>{step}</li>)}</ol><a href="/learning/reviews">{tr("レッスンレビューを見る","Read lesson reviews","查看課程評價")}</a></section>
@@ -882,6 +884,7 @@ function LearningHome({ route, language }: { route: Route; language: PlatformLan
           );
         })}
       </div>
+      <LearningReports language={language} />
       </>}
       <div className="platform-card">
         <p className="eyebrow">App Information</p>

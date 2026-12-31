@@ -1,0 +1,105 @@
+.learning-reports {
+  --report-accent: #dfc796;
+  --report-muted: #bac6d3;
+  --report-line: #495667;
+  min-width: 0;
+  padding: 28px 32px;
+  color: #eef2f6;
+  background: #19212c;
+}
+
+.learning-reports p {
+  margin: 0;
+  color: var(--report-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.learning-reports .report-brand {
+  color: var(--report-accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.learning-reports #learning-reports-title {
+  margin: 6px 0;
+  font: 600 26px/1.35 Georgia, "Times New Roman", serif;
+}
+
+.learning-reports article {
+  margin-top: 20px;
+  border-top: 1px solid var(--report-line);
+  padding-top: 18px;
+}
+
+.learning-reports .report-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-meta span {
+  border-left: 1px solid var(--report-line);
+  padding-left: 16px;
+  line-height: 1.1;
+}
+
+.learning-reports h3 { font-size: 18px; line-height: 1.5; margin: 12px 0 0; }
+.report-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 28px;
+  margin: 24px 0;
+}
+
+.report-metrics div { display: flex; flex-direction: column; gap: 3px; }
+.report-metrics dt { font-size: 15px; line-height: 1.5; font-weight: 600; }
+.report-metrics dd { margin: 0; font-size: 13px; color: var(--report-muted); }
+.report-metrics .report-number {
+  order: -1;
+  font-size: 30px;
+  line-height: 1.25;
+  color: #eef2f6;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.learning-reports summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-top: 1px solid var(--report-line);
+  padding-top: 10px;
+  min-height: 48px;
+  color: var(--report-accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.learning-reports summary::-webkit-details-marker,
+.learning-reports details:not([open]) .report-hide,
+.learning-reports details[open] .report-show { display: none; }
+.learning-reports details[open] summary svg { transform: rotate(180deg); }
+.learning-reports summary:is(:hover, :focus-visible) { color: #fff; }
+.report-body { padding-top: 16px; }
+.report-body h4 { margin: 0 0 16px; font-size: 17px; }
+.report-body strong { color: #eef2f6; }
+.report-body ul { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 0; margin: 6px 0 16px; list-style: none; font-size: 14px; }
+.report-closing { margin-top: 22px; border-left: 2px solid var(--report-accent); padding-left: 16px; }
+.report-closing p + p { margin-top: 6px; }
+
+@media (max-width: 640px) {
+  .learning-reports #learning-reports-title { font-size: 22px; }
+  .learning-reports h3 { font-size: 16px; }
+  .report-metrics { gap: 20px 16px; }
+  .report-metrics .report-number { font-size: 25px; }
+  .report-metrics dt, .learning-reports p { font-size: 13px; }
+  .report-metrics dd { font-size: 12px; }
+  .report-body ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+}

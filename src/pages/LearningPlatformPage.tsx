@@ -4673,7 +4673,10 @@ function getEligibleBookingMenus(kind: LessonKind, email: string, customer: Cust
   const purchasedPriceKeys = new Set(credits.map((credit) => `${credit.currency}:${credit.unitPrice}`));
 
   return menus.filter((menu) => (
-    purchasedMenuIds.has(menu.id) || purchasedPriceKeys.has(`${menu.currency}:${menu.unitPrice}`)
+    purchasedMenuIds.has(menu.id) ||
+    purchasedPriceKeys.has(`${menu.currency}:${menu.unitPrice}`) ||
+    // Keep same-price alternatives available for packages sold before the rate change.
+    (menu.previousUnitPrice !== undefined && purchasedPriceKeys.has(`${menu.currency}:${menu.previousUnitPrice}`))
   ));
 }
 
@@ -4815,16 +4818,16 @@ function getMenuText(menu: LessonMenu, language: PlatformLanguage): MenuDisplayT
       "zh-Hant": { category: "商務實用日語", name: "日本派駐準備", description: "準備赴日前後職場、生活與建立關係所需的日語。" }
     },
     "jp-intensive-interview": {
-      en: { category: "Intensive Package within 3 months", name: "Interview Preparation (business / school / qualification)", description: "Work backward from the deadline to refine answers, structure, pronunciation, and natural responses.", note: "For intensive preparation within 2 weeks, 40 USD / 50min. is used as a guide." },
-      "zh-Hant": { category: "3個月?短期集中方案", name: "面試準備（商務 / 入學 / 資格考試）", description: "依照期限整理預想問題、回答架構、發音與自然回應。", note: "2週?短期集中以 40 USD / 50min. 為參考，個別討論。" }
+      en: { category: "Intensive Package within 3 months", name: "Interview Preparation (business / school / qualification)", description: "Work backward from the deadline to refine answers, structure, pronunciation, and natural responses." },
+      "zh-Hant": { category: "3個月內短期集中方案", name: "面試準備（商務 / 入學 / 資格考試）", description: "依照期限整理預想問題、回答架構、發音與自然回應。" }
     },
     "jp-intensive-presentation": {
-      en: { category: "Intensive Package within 3 months", name: "Presentation Preparation", description: "Refine script, structure, Q&A, and delivery from the deadline backward.", note: "For intensive preparation within 2 weeks, 40 USD / 50min. is used as a guide." },
-      "zh-Hant": { category: "3個月?短期集中方案", name: "簡報準備", description: "依照期限整理發表稿、架構、問答與?話方式。", note: "2週?短期集中以 40 USD / 50min. 為參考，個別討論。" }
+      en: { category: "Intensive Package within 3 months", name: "Presentation Preparation", description: "Refine script, structure, Q&A, and delivery from the deadline backward." },
+      "zh-Hant": { category: "3個月內短期集中方案", name: "簡報準備", description: "依照期限整理發表稿、架構、問答與?話方式。" }
     },
     "jp-intensive-exhibition": {
-      en: { category: "Intensive Package within 3 months", name: "Exhibition Preparation", description: "Practice visitor support, product explanations, business card exchange, and opening sales conversations.", note: "For intensive preparation within 2 weeks, 40 USD / 50min. is used as a guide." },
-      "zh-Hant": { category: "3個月?短期集中方案", name: "展覽會準備", description: "練習接待、商品?明、交換名片與商談開場的日語。", note: "2週?短期集中以 40 USD / 50min. 為參考，個別討論。" }
+      en: { category: "Intensive Package within 3 months", name: "Exhibition Preparation", description: "Practice visitor support, product explanations, business card exchange, and opening sales conversations." },
+      "zh-Hant": { category: "3個月內短期集中方案", name: "展覽會準備", description: "練習接待、商品?明、交換名片與商談開場的日語。" }
     },
     "jp-study-abroad": {
       en: { category: "Study Abroad Preparation", name: "Japan Study Abroad Preparation", description: "Prepare Japanese for classes, daily life, interviews, and school procedures.", note: "U20 discount available." },
@@ -4868,10 +4871,7 @@ function getMenuText(menu: LessonMenu, language: PlatformLanguage): MenuDisplayT
   };
 
   if (["jp-intensive-interview", "jp-intensive-presentation", "jp-intensive-exhibition"].includes(menu.id)) {
-    const shortDeadlinePrice = formatPaymentMoney(
-      getPaymentPricingBreakdown(40, "PayPay", "USD").finalCustomerPrice,
-      "USD"
-    );
+    const shortDeadlinePrice = formatPaymentMoney(menu.unitPrice, menu.currency);
     const shortDeadlineNote = {
       ja: `2週間以内の短期集中は ${shortDeadlinePrice} / 50min. を目安に個別相談`,
       en: `For intensive preparation within 2 weeks, ${shortDeadlinePrice} / 50min. is used as a guide.`,
@@ -4886,9 +4886,9 @@ function getMenuText(menu: LessonMenu, language: PlatformLanguage): MenuDisplayT
 function getLessonRuleCopy(language: PlatformLanguage, lessonKind: LessonKind) {
   const priceRule = lessonKind === "japanese"
     ? {
-        ja: "日本語レッスンは米ドル表記です。日本円での支払いを希望する場合は、講師が支払い案内を送る日に三井住友銀行が公表する米ドルTTS（円から米ドルに替える際のレート）で試算した円額をご案内します。",
-        en: "Japanese lessons are priced in USD. If you request payment in JPY, the tutor will quote a yen amount using SMBC's published USD TTS rate (yen to US dollars) on the day payment instructions are sent.",
-        "zh-Hant": "日語課程以美元標價。如希望以日圓付款，講師會依寄送付款通知當日三井住友銀行公布的美元TTS匯率（日圓兌美元）試算並通知日圓金額。"
+        ja: "日本語レッスンは米ドル表記です。表示額に決済手数料は加算しません。日本円での支払いを希望する場合は、講師が支払い案内を送る日に三井住友銀行が公表する米ドルTTS（円から米ドルに替える際のレート）で試算した円額をご案内します。",
+        en: "Japanese lessons are priced in USD. We do not add a processing fee to the displayed price. If you request payment in JPY, the tutor will quote a yen amount using SMBC's published USD TTS rate (yen to US dollars) on the day payment instructions are sent.",
+        "zh-Hant": "日語課程以美元標價，不另加收支付手續費。如希望以日圓付款，講師會依寄送付款通知當日三井住友銀行公布的美元TTS匯率（日圓兌美元）試算並通知日圓金額。"
       }
     : {
         ja: "英語発音コーチングは日本円表記です。購入時点の条件に基づき請求いたします",

@@ -1,6 +1,6 @@
 import { services, type Service } from "./services";
 import { plans } from "./lifeCareerPlans";
-import { englishPronunciationMenus, japaneseLessonMenus, type LessonMenu } from "./platform";
+import { englishPronunciationMenus, japaneseRates, type LessonMenu } from "./platform";
 import { getPaymentPricingBreakdown } from "../config/paymentPricing";
 
 export type LegalListItem =
@@ -40,9 +40,13 @@ function servicePriceItem(service: Service): LegalListItem {
     case "tarot-card-reading":
       return { text, children: service.priceItems ?? [] };
     case "online-japanese-lesson":
-      return { text, priceLink: "/learning/japanese", children: japaneseLessonMenus
-        .filter(menu => ["jp-trial", "jp-free-talk", "jp-daily-conversation"].includes(menu.id))
-        .map(menu => `オンライン料金例：${menu.name}（${menu.unitMinutes}分・1回）${onlinePrice(menu, 1)}`) };
+      return { text, priceLink: "/learning/japanese", children: [
+        `オンライン基本料金（50分・1回）：${japaneseRates.standard} USD`,
+        `社内交渉トレーニング・ビジネスプレゼンテーション・日本駐在準備・短期集中（面接対策、プレゼンテーション準備、展示会準備）・JLPT N1対策（50分・1回）：${japaneseRates.premium} USD`,
+        `フリートーク・JLPT N5対策（50分・1回）：${japaneseRates.conversation} USD`,
+        `体験レッスン（25分・1回）：${japaneseRates.trial} USD`,
+        "上記はオンライン料金です。対面レッスンはオンライン単価の1.8倍を目安に個別に調整します。"
+      ] };
     case "english-pronunciation-coaching":
       return { text, priceLink: "/learning/english", children: englishPronunciationMenus.map(menu => {
         const count = menu.purchaseCounts[0];
@@ -111,6 +115,7 @@ export const legalPages: LegalPage[] = [
 6. 口座振込を選択した場合、金融機関に支払う振込手数料は利用者の負担とします。当方が発行する領収書には、当方が受領したサービス料金を記載し、金融機関に支払われる振込手数料は含みません。
 7. 米ドル建てのサービスについて日本円での支払いを希望する場合、当方が支払い案内を送る日に三井住友銀行が公表する米ドルTTS（円から米ドルに替える際のレート）を用いて日本円の請求額を試算し、支払い前に案内します。申込時に表示する米ドル額は変わりません。
 8. 組織変革・人材開発支援、ビジネス研修設計、ビジネス研修講師、音声制作・ナレーション等については、原則として事前見積りのうえ、支払時期、支払方法、納品条件等を個別に定めます。
+9. 1on1日本語レッスンのオンライン料金は、50分あたり基本${japaneseRates.standard} USD、社内交渉トレーニング・ビジネスプレゼンテーション・日本駐在準備・短期集中・JLPT N1対策は${japaneseRates.premium} USD、フリートーク・JLPT N5対策は${japaneseRates.conversation} USDです。体験レッスンは25分${japaneseRates.trial} USDです。受講方法・時間・回数に応じた料金はLearningの購入画面または個別案内に記載します。当方は表示額に決済手数料を上乗せしません。振込手数料は本条第6項のとおりです。
 
 ## 第5条　予約変更・キャンセル
 

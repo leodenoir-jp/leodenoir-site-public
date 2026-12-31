@@ -61,31 +61,39 @@ test("PayPay purchase offers can be billed only in JPY", () => {
   assert.equal(isPaymentCurrencySupported("BankTransfer", "JPY"), true);
 });
 
-test("Japanese lessons retain their course rates and the 25-minute online trial costs exactly 15 USD", () => {
+test("Japanese lessons use final USD prices for all courses and package sizes", () => {
   const expectedPrices = {
     "jp-trial": 15,
-    "jp-free-talk": 30,
-    "jp-daily-conversation": 38,
-    "jp-travel-conversation": 38,
-    "jp-business-negotiation": 40,
-    "jp-business-conversation": 38,
-    "jp-business-writing": 38,
-    "jp-business-presentation": 40,
-    "jp-expat-prep": 40,
-    "jp-intensive-interview": 38,
-    "jp-intensive-presentation": 38,
-    "jp-intensive-exhibition": 38,
-    "jp-study-abroad": 38,
-    "jp-jlpt-n5": 30,
-    "jp-jlpt-n4-n2": 38,
-    "jp-jlpt-n1": 40
+    "jp-free-talk": 35,
+    "jp-daily-conversation": 44,
+    "jp-travel-conversation": 44,
+    "jp-business-negotiation": 46,
+    "jp-business-conversation": 44,
+    "jp-business-writing": 44,
+    "jp-business-presentation": 46,
+    "jp-expat-prep": 46,
+    "jp-intensive-interview": 46,
+    "jp-intensive-presentation": 46,
+    "jp-intensive-exhibition": 46,
+    "jp-study-abroad": 44,
+    "jp-jlpt-n5": 35,
+    "jp-jlpt-n4-n2": 44,
+    "jp-jlpt-n1": 46
   };
 
   assert.equal(japaneseLessonMenus.length, Object.keys(expectedPrices).length);
   for (const menu of japaneseLessonMenus) {
     assert.equal(menu.currency, "USD");
     assert.equal(menu.unitPrice, expectedPrices[menu.id], menu.id);
+    assert.equal(menu.pricingReferenceRate, 0);
+    for (const count of menu.purchaseCounts) {
+      const total = expectedPrices[menu.id] * count;
+      for (const method of ["PayPay", "BankTransfer"]) {
+        assert.equal(getPaymentPricingBreakdown(menu.unitPrice * count, method, menu.currency, menu.pricingReferenceRate).finalCustomerPrice, total, menu.id);
+      }
+    }
     if (menu.id !== "jp-trial") {
+      assert.equal(menu.unitMinutes, 50);
       assert.deepEqual(menu.purchaseCounts, [1, 4, 8, 10, 12, 20], menu.id);
     }
   }
@@ -93,11 +101,14 @@ test("Japanese lessons retain their course rates and the 25-minute online trial 
   assert.deepEqual(trial.durations, [25]);
   assert.deepEqual(trial.purchaseCounts, [1]);
   assert.equal(trial.unitMinutes, 25);
-  for (const method of ["PayPay", "BankTransfer"]) {
-    assert.equal(getPaymentPricingBreakdown(trial.unitPrice, method, trial.currency, trial.pricingReferenceRate).finalCustomerPrice, 15);
+});
+
+test("Japanese prices in terms and commercial disclosures match the catalog", async () => {
+  const { legalPages } = await load("src/data/legal.ts", { "import.meta.env": "{}" });
+  for (const slug of ["terms", "specified-commercial-transactions"]) {
+    const content = JSON.stringify(legalPages.find(page => page.slug === slug).body);
+    for (const amount of [15, 35, 44, 46]) assert.ok(content.includes(amount + " USD"), slug);
   }
-  assert.equal(getPaymentPricingBreakdown(japaneseLessonMenus[1].unitPrice, "PayPay", "USD").finalCustomerPrice, 32);
-  assert.equal(getPaymentPricingBreakdown(40, "PayPay", "USD").finalCustomerPrice, 42);
 });
 
 test("English pronunciation coaching charges the stated JPY package rates without PayPal adjustment", () => {

@@ -2,6 +2,7 @@ import type { Route } from "../App";
 import { SectionHeader } from "../components/SectionHeader";
 import { Seo } from "../components/Seo";
 import { MobileHome } from "../components/MobileHome";
+import { HomeNews } from "../components/HomeNews";
 import { useMobileLayout } from "../lib/useMobileLayout";
 import { ServiceCard } from "../components/ServiceCard";
 import { services } from "../data/services";
@@ -50,6 +51,8 @@ export function HomePage({ route }: { route: Route }) {
           </div>
         </div>
       </section>
+
+      <HomeNews />
 
       <section className="section">
         <div className="container two-column">

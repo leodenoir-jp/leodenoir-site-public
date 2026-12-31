@@ -1,0 +1,116 @@
+.top-news {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 52px 0 58px;
+  scroll-margin-top: 85px;
+}
+
+.news-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 21px;
+}
+
+.top-news .news-heading p {
+  color: #566b80;
+  font-weight: 700;
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.top-news .news-heading h2 {
+  font: 600 32px/1.35 Georgia,"Yu Mincho","Hiragino Mincho ProN",serif;
+  color: var(--navy);
+  margin: 0;
+}
+
+#news-all,.top-news .news-copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  min-height: 40px;
+  border: 0;
+  background: none;
+  text-decoration: none;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+#news-all[aria-expanded=true] svg { transform: rotate(180deg); }
+.news-lines { border-top: 1px solid #8798a8; --meta: 112px 132px; --space: 17px; }
+.news-item { border-bottom: 1px solid var(--line); margin: 0; padding: 0; }
+.news-item summary {
+  display: grid;
+  grid-template-columns: var(--meta) minmax(0,1fr) 24px;
+  align-items: center;
+  gap: var(--space);
+  padding: 19px 6px;
+  cursor: pointer;
+  list-style: none;
+  line-height: 1.65;
+  color: var(--navy);
+}
+
+.news-item summary::-webkit-details-marker { display: none; }
+.news-item time { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.news-title { font-size: 16px; font-weight: 600; text-wrap: pretty; }
+.news-mark { display: grid; place-items: center; }
+.news-item:not([open]) .news-mark svg+svg,.news-item[open] .news-mark svg:first-child { display: none; }
+.news-item .news-kind {
+  color: #495d76;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 9px;
+}
+
+.news-kind:before { content: ""; width: 3px; height: 13px; background: var(--tag,#7286a3); }
+.news-item[data-kind=Learning] { --tag: #397c7c; }
+.news-item[data-kind=Achievements] { --tag: #be9854; }
+.news-item[data-kind=Services] { --tag: #92674f; }
+.news-item[data-kind=Website] { --tag: #7e7796; }
+.news-item[data-kind=Information] { --tag: #677b99; }
+.news-copy { margin: 0 41px 18px 284px; max-width: 44em; }
+.top-news .news-copy p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.news-item summary:hover .news-title,#news-all:hover,.top-news .news-copy a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.news-item[open] .news-mark { color: #a57d39; }
+.top-news :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (max-width: 940px) {
+  .news-lines { --meta: 100px 116px; --space: 10px; }
+  .news-copy { margin-left: 242px; }
+}
+@media (max-width: 760px) {
+  .top-news { padding: 32px 0; scroll-margin-top: 72px; }
+  .top-news .container { width: calc(100% - 44px); }
+  .news-heading { margin-bottom: 14px; }
+  .top-news .news-heading h2 { font-size: 25px; }
+  .news-item summary { grid-template-columns: auto 1fr 20px; padding: 15px 0; gap: 5px 14px; }
+  .news-item time,.news-item .news-kind { font-size: 12px; }
+  .news-title { grid-column: 1/3; font-size: 15px; }
+  .news-mark { grid-column: 3; grid-row: 1/3; }
+  .news-copy { margin: 0 13px 12px 0; }
+  .top-news .news-copy p { font-size: 14px; }
+}
+@media (max-width: 640px) {
+  .top-news { border-block: 1px solid var(--line); }
+  .top-news .news-heading p,#news-all,.top-news .news-copy a,.news-item[open] .news-mark { color: var(--active); }
+  .news-item .news-kind { color: #dce4ed; }
+  .news-lines { border-color: #748293; }
+  .news-kind:before { background: color-mix(in srgb,var(--tag),white 30%); }
+}

@@ -7,6 +7,7 @@ import { handleNav } from "../components/Layout";
 import { Seo } from "../components/Seo";
 import { LessonReviewText } from "../components/LessonReviewText";
 import { LearningReports } from "../components/LearningReports";
+import { LearningNewsAdmin } from "../components/LearningNewsAdmin";
 import { BusyCalendarSlot, getBusySlotsForDate, type BusySlot } from "../components/BusyCalendarSlots";
 import { overlapsWeeklyBlock } from "../../shared/weeklyBlocks.js";
 import { AvailabilityCalendarLegend, CalendarDayEntries } from "../components/CalendarDayEntries";
@@ -2065,7 +2066,7 @@ function TutorAvailabilityPage({
   const [bookingCalendarMonth, setBookingCalendarMonth] = useState(getCurrentCalendarMonth);
   const [selectedTutorBooking, setSelectedTutorBooking] = useState<BookingRecord | null>(null);
   const [studentSearch, setStudentSearch] = useState("");
-  const [activeTutorTab, setActiveTutorTab] = useState<"overview" | "students" | "availability" | "preview" | "purchase" | "reviews">("overview");
+  const [activeTutorTab, setActiveTutorTab] = useState<"overview" | "students" | "availability" | "preview" | "purchase" | "reviews" | "news">("overview");
   const [studentRegistrationForm, setStudentRegistrationForm] = useState({ studentId: "", name: "", email: "" });
   const [lessonNoteDrafts, setLessonNoteDrafts] = useState<Record<string, string>>({});
   const [lessonNoteLanguages, setLessonNoteLanguages] = useState<Record<string, PlatformLanguage>>({});
@@ -2702,7 +2703,8 @@ function TutorAvailabilityPage({
           ["availability", "空き時間登録"],
           ["preview", "Student表示"],
           ["purchase", "購入案内"],
-          ["reviews", "レビュー管理"]
+          ["reviews", "レビュー管理"],
+          ["news", "News & Achievements"]
         ] as const).map(([tab, label]) => (
           <button
             className={activeTutorTab === tab ? "active" : ""}
@@ -2715,6 +2717,7 @@ function TutorAvailabilityPage({
         ))}
       </nav>
 
+      {activeTutorTab === "news" && <LearningNewsAdmin send={postLearningAdmin} />}
       {activeTutorTab === "overview" ? (
       <>
       <section className="platform-card">

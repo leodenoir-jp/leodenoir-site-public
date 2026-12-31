@@ -1,68 +1,69 @@
+import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { learningReports } from "../data/learningReports";
-import type { PlatformLanguage } from "../data/platform";
 import { choose } from "../lib/siteLanguage";
+import { validPost, type NewsFeed, type NewsPost, type NewsLanguage, type NewsText } from "../../shared/learningNews";
 import "./LearningReports.css";
 
-export function LearningReports({ language }: { language: PlatformLanguage }) {
-  const tr = (ja: string, en: string, zh: string) => choose(language, ja, en, zh);
-  const cumulative = tr("累計", "Cumulative", "累計");
-  const count = (n: number) => tr(`${n}名`, `${n} learners`, `${n} 人`);
+export function useLearningNews() {
+  const [feed, setFeed] = useState<NewsFeed>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setFailed(false);
+    fetch("/api/learning?mode=news", { signal: controller.signal, cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error();
+        const data = await response.json() as NewsFeed;
+        if (!Number.isSafeInteger(data.version) || !Array.isArray(data.posts) || !data.posts.every(validPost)) throw new Error();
+        if (!controller.signal.aborted) setFeed(data);
+      })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [attempt]);
+  return { feed, setFeed, failed, retry: () => setAttempt(i => i + 1) };
+}
 
+export function NewsArticle({ post, language }: { post: NewsPost; language: NewsLanguage }) {
+  const local = (text: NewsText) => text[language].trim() || text.ja;
+  return (
+    <article>
+      <p className="report-meta">
+        <time dateTime={post.date}>{post.date.replace(/-/g, ".")}</time>
+        <span>{post.category}</span>
+      </p>
+      <h3>{local(post.title)}</h3>
+      {post.metrics.length > 0 && <dl className="report-metrics">
+        {post.metrics.map(({ label, value, period }, index) => (
+          <div key={index}>
+            <dt>{local(label)}</dt>
+            <dd className="report-number">{Number.isFinite(value) ? value.toLocaleString("en-US") : ""}</dd>
+            {local(period) && <dd>{local(period)}</dd>}
+          </div>
+        ))}
+      </dl>}
+      <details>
+        <summary>
+          <span className="report-show">{choose(language, "詳細を見る", "View details", "查看詳情")}</span>
+          <span className="report-hide">{choose(language, "詳細を閉じる", "Hide details", "收合詳情")}</span>
+          <ChevronDown size={20} aria-hidden="true" />
+        </summary>
+        <div className="report-body"><p>{local(post.body)}</p></div>
+      </details>
+    </article>
+  );
+}
+
+export function LearningReports({ language }: { language: NewsLanguage }) {
+  const { feed, failed, retry } = useLearningNews();
+  if (!failed && !feed?.posts.length) return null;
   return (
     <section className="learning-reports" lang={language} aria-labelledby="learning-reports-title">
       <p className="report-brand" lang="en">Leo de Noir | Learning Service</p>
       <h2 id="learning-reports-title" lang="en">News &amp; Achievements</h2>
-      <p>{tr("学習者の成果とサービスの最新情報", "Learner milestones and service updates", "學員成果與最新服務資訊")}</p>
-      {learningReports.map(report => {
-        const copy = report.copy[language];
-        const levels = Object.entries(report.levels);
-        const metrics = [
-          { label: copy.exam, value: levels.reduce((sum, [, n]) => sum + n, 0), period: tr(`${report.year}年7月`, `July ${report.year}`, `${report.year} 年 7 月`) },
-          { label: copy.interviews, value: report.interviews, period: cumulative },
-          { label: copy.workingHoliday, value: report.workingHoliday, period: cumulative },
-          { label: copy.relocation, value: report.relocation, period: cumulative }
-        ];
-        return (
-          <article key={report.reportDate}>
-            <p className="report-meta">
-              <time dateTime={report.reportDate}>{report.reportDate.replace(/-/g, ".")}</time>
-              <span lang="en">Annual Report</span>
-            </p>
-            <h3 lang="en">{report.year} {report.copy.en.title}</h3>
-            <dl className="report-metrics">
-              {metrics.map(({ label, value, period }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd className="report-number">{value}</dd>
-                  <dd>{period}</dd>
-                </div>
-              ))}
-            </dl>
-            <details>
-              <summary>
-                <span className="report-show">{tr("詳細を見る", "View details", "查看詳情")}</span>
-                <span className="report-hide">{tr("詳細を閉じる", "Hide details", "收合詳情")}</span>
-                <ChevronDown size={17} aria-hidden="true" />
-              </summary>
-              <div className="report-body">
-                {language !== "en" && <h4>{report.year}年 {copy.title}</h4>}
-                <p><strong>{tr("日本語能力試験（JLPT）合格者の内訳", "JLPT passes by level", "日語能力試驗（JLPT）各級合格人數")}</strong></p>
-                <ul>
-                  {levels.map(([level, n]) => (
-                    <li key={level}>{level === "N4・N5" ? tr(level, "N4 & N5", "N4、N5") : level}{language === "en" ? ": " : "："}{count(n)}</li>
-                  ))}
-                </ul>
-                <p><strong>{tr("就職・転職面接の合格実績", "Successful job interviews", "求職與轉職面試成果")}</strong></p>
-                <p>{copy.industries}</p>
-                <div className="report-closing">
-                  {copy.closing.map(p => <p key={p}>{p}</p>)}
-                </div>
-              </div>
-            </details>
-          </article>
-        );
-      })}
+      <p>{choose(language,"学習者の成果とサービスの最新情報", "Learner milestones and service updates", "學員成果與最新服務資訊")}</p>
+      {failed && <button className="button secondary" type="button" onClick={retry}>{choose(language,"実績を再読み込み","Retry loading news","重新載入最新消息")}</button>}
+      {feed?.posts.map(post => <NewsArticle key={post.id} post={post} language={language} />)}
     </section>
   );
 }

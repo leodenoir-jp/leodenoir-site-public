@@ -2459,7 +2459,7 @@ html[lang="en"] .career-plan-facts > div { grid-template-columns: minmax(0, 1fr)
   backdrop-filter: blur(14px);
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   padding: 8px;
   position: sticky;
   top: 76px;
@@ -2467,6 +2467,7 @@ html[lang="en"] .career-plan-facts > div { grid-template-columns: minmax(0, 1fr)
 }
 
 .tutor-admin-tabs button {
+  overflow-wrap: anywhere;
   background: transparent;
   border: 1px solid transparent;
   border-radius: calc(var(--radius) - 2px);
@@ -2478,9 +2479,9 @@ html[lang="en"] .career-plan-facts > div { grid-template-columns: minmax(0, 1fr)
 }
 
 .tutor-admin-tabs button.active {
-  background: #edf4f7;
+  background: var(--active, #edf4f7);
   border-color: var(--line);
-  color: var(--navy);
+  color: var(--on-active, var(--navy));
 }
 
 .counseling-admin-calendar {
@@ -2960,6 +2961,8 @@ html[lang="en"] .career-plan-facts > div { grid-template-columns: minmax(0, 1fr)
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: static;
   }
+
+  .tutor-admin-tabs button:last-child { grid-column: 1 / -1; }
 
   .header-inner {
     align-items: flex-start;

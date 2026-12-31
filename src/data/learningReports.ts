@@ -1,4 +1,4 @@
-import type { PlatformLanguage } from "./platform";
+import type { NewsFeed, NewsLanguage, NewsText } from "../../shared/learningNews.js";
 
 type ReportCopy = {
   title: string;
@@ -17,11 +17,11 @@ type LearningReport = {
   interviews: number;
   workingHoliday: number;
   relocation: number;
-  copy: Record<PlatformLanguage, ReportCopy>;
+  copy: Record<NewsLanguage, ReportCopy>;
 };
 
 // Newest first. Only the JLPT breakdown is specific to one exam session.
-export const learningReports: LearningReport[] = [
+const learningReports: LearningReport[] = [
   {
     year: 2026,
     reportDate: "2027-01-01",
@@ -69,3 +69,35 @@ export const learningReports: LearningReport[] = [
     }
   }
 ];
+
+// Seed only until the first saved edition. An empty published feed stays empty.
+export function initialLearningNews(): NewsFeed {
+  const localized = (fn: (language: NewsLanguage) => string): NewsText =>
+    ({ ja: fn("ja"), en: fn("en"), "zh-Hant": fn("zh-Hant") });
+  return { version: 0, posts: learningReports.map(report => {
+    const { copy, year } = report;
+    const levels = Object.entries(report.levels);
+    const cumulative = { ja: "累計", en: "Cumulative", "zh-Hant": "累計" };
+    return {
+      id: "annual-" + year, date: report.reportDate, category: "Annual Report",
+      title: localized(() => year + " " + copy.en.title),
+      metrics: [
+        { label: localized(lang => copy[lang].exam), value: levels.reduce((n, [, v]) => n + v, 0),
+          period: { ja: year + "年7月", en: "July " + year, "zh-Hant": year + " 年 7 月" } },
+        ...(["interviews", "workingHoliday", "relocation"] as const).map(key =>
+          ({ label: localized(lang => copy[lang][key]), value: report[key], period: cumulative }))
+      ],
+      body: localized(lang => {
+        const breakdown = levels.map(([level, n]) => lang === "en"
+          ? level.replace("・", " & ") + ": " + n
+          : level + "：" + n + (lang === "ja" ? "名" : " 人")).join("　");
+        return [
+          lang === "en" ? "" : year + "年 " + copy[lang].title,
+          { ja: "日本語能力試験（JLPT）合格者の内訳", en: "JLPT passes by level", "zh-Hant": "日語能力試驗（JLPT）各級合格人數" }[lang] + "\n" + breakdown,
+          { ja: "就職・転職面接の合格実績", en: "Successful job interviews", "zh-Hant": "求職與轉職面試成果" }[lang] + "\n" + copy[lang].industries,
+          ...copy[lang].closing
+        ].filter(Boolean).join("\n\n");
+      })
+    };
+  }) };
+}

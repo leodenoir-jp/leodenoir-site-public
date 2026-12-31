@@ -2,6 +2,7 @@ import { isPayPalPaymentLink, isPaymentCurrencySupported } from "../shared/payme
 import { tutorBankOfferEmail } from "../shared/tutorBankOffer.js";
 import { overlapsWeeklyBlock } from "../shared/weeklyBlocks.js";
 import { learningEmail } from "../shared/learningEmail.js";
+import { readNews, writeNews } from "./_lib/learningNews.js";
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -1311,6 +1312,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const mode = queryValue(req.query?.mode);
       if (mode === "availability") return await listAvailability(res);
       if (mode === "reviews") return await listApprovedReviews(res);
+      if (mode === "news") return res.status(200).json(await readNews(await createServiceClient()));
       if (mode === "admin") return await listAdmin(req, res);
       return res.status(400).json({ message: "Unknown mode." });
     }
@@ -1321,6 +1323,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const body = normalizeBody(req.body);
     const action = cleanText(body.action);
     if (action === "admin-login") return await loginTutor(body, res);
+    if (["create-news", "update-news", "delete-news"].includes(action)) {
+      await assertTutor(getBearerToken(req.headers));
+      const result = await writeNews(await createServiceClient(), body);
+      return res.status(result.status).json(result);
+    }
     if (action === "submit-review") return await submitLessonReview(body, res);
     if (action === "request-bookings") return await requestStudentBookings(body, req, res);
     if (action === "request-booking-change") return await requestStudentBookingChange(body, req, res);

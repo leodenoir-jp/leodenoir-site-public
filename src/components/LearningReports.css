@@ -59,6 +59,12 @@
 
 .report-metrics div { display: flex; flex-direction: column; gap: 3px; }
 .report-metrics dt { font-size: 17px; line-height: 1.5; font-weight: 600; }
+.report-metrics .report-period {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 0.88em;
+  color: var(--report-muted);
+}
 .report-metrics dd { margin: 0; font-size: 15px; color: var(--report-muted); }
 .report-metrics .report-number {
   order: -1;

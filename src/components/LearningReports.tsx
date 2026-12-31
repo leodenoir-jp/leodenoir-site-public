@@ -35,10 +35,12 @@ export function NewsArticle({ post, language }: { post: NewsPost; language: News
       {post.metrics.length > 0 && <dl className="report-metrics">
         {post.metrics.map(({ label, value, description, period }, index) => (
           <div key={index}>
-            <dt>{local(label)}</dt>
+            <dt>
+              {local(label)}
+              {local(period) && <> <span className="report-period">[{local(period)}]</span></>}
+            </dt>
             <dd className="report-number">{Number.isFinite(value) ? value.toLocaleString("en-US") : ""}</dd>
             {description && local(description) && <dd className="report-description">{local(description)}</dd>}
-            {local(period) && <dd>{local(period)}</dd>}
           </div>
         ))}
       </dl>}

@@ -61,7 +61,7 @@ test("PayPay purchase offers can be billed only in JPY", () => {
   assert.equal(isPaymentCurrencySupported("BankTransfer", "JPY"), true);
 });
 
-test("Japanese lessons use final USD prices for all courses and package sizes", () => {
+test("Japanese lessons use fixed USD prices or intensive starting rates without processing adjustments", () => {
   const expectedPrices = {
     "jp-trial": 15,
     "jp-free-talk": 35,
@@ -72,9 +72,9 @@ test("Japanese lessons use final USD prices for all courses and package sizes", 
     "jp-business-writing": 44,
     "jp-business-presentation": 46,
     "jp-expat-prep": 46,
-    "jp-intensive-interview": 46,
-    "jp-intensive-presentation": 46,
-    "jp-intensive-exhibition": 46,
+    "jp-intensive-interview": 50,
+    "jp-intensive-presentation": 50,
+    "jp-intensive-exhibition": 50,
     "jp-study-abroad": 44,
     "jp-jlpt-n5": 35,
     "jp-jlpt-n4-n2": 44,
@@ -85,6 +85,8 @@ test("Japanese lessons use final USD prices for all courses and package sizes", 
   for (const menu of japaneseLessonMenus) {
     assert.equal(menu.currency, "USD");
     assert.equal(menu.unitPrice, expectedPrices[menu.id], menu.id);
+    assert.equal(Boolean(menu.priceOnRequest), menu.id.startsWith("jp-intensive-"));
+    if (menu.priceOnRequest) assert.deepEqual(menu.previousUnitPrices, [38, 46]);
     assert.equal(menu.pricingReferenceRate, 0);
     for (const count of menu.purchaseCounts) {
       const total = expectedPrices[menu.id] * count;
@@ -108,6 +110,7 @@ test("Japanese prices in terms and commercial disclosures match the catalog", as
   for (const slug of ["terms", "specified-commercial-transactions"]) {
     const content = JSON.stringify(legalPages.find(page => page.slug === slug).body);
     for (const amount of [15, 35, 44, 46]) assert.ok(content.includes(amount + " USD"), slug);
+    assert.ok(content.includes("50USDから相談"), slug);
   }
 });
 

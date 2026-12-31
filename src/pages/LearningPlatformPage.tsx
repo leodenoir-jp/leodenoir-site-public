@@ -934,7 +934,7 @@ function LessonLanding({
   const selectedMenu = menus.find((menu) => menu.id === bookingForm.lessonMenuId) ?? menus[0];
   const availableDurations = selectedMenu?.durations ?? [50];
   const availableCounts = selectedMenu?.purchaseCounts ?? [1];
-  const priceSummary = selectedMenu ? buildPriceSummary(selectedMenu, bookingForm.deliveryMode, bookingForm.durationMinutes, bookingForm.lessonCount) : "";
+  const priceSummary = selectedMenu ? buildPriceSummary(selectedMenu, bookingForm.deliveryMode, bookingForm.durationMinutes, bookingForm.lessonCount, language) : "";
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
   const mobile = useMobileLayout();
   const tr = (ja:string,en:string,zh:string) => choose(language,ja,en,zh);
@@ -1317,7 +1317,7 @@ function LessonPurchaseCard({
           </select>
         </label>}
       </div>
-      {mobile ? <div className="mobile-total"><small>{choose(language,"合計","Total","合計")}</small><p><strong>{priceSummary.split(" / ")[0]}</strong><small> / {bookingForm.lessonCount}{text.lessons}</small></p></div> : <p className="price-preview">{priceSummary}</p>}
+      {mobile ? <div className="mobile-total"><small>{selectedMenu.priceOnRequest ? text.priceEstimate : choose(language,"合計","Total","合計")}</small><p><strong>{priceSummary.split(" / ")[0]}</strong><small> / {bookingForm.lessonCount}{text.lessons}</small></p></div> : <p className="price-preview">{priceSummary}</p>}
       {bookingForm.deliveryMode === "inPerson" ? (
         <p className="platform-note">{text.inPersonNote}</p>
       ) : null}
@@ -1376,8 +1376,8 @@ function LessonMenuGrid({
                   </strong>
                   {menu.display.description ? <p>{menu.display.description}</p> : null}
                   <p className="price-preview">
-                    <span>{text.online}: {formatUnitPrice(menu)}</span>
-                    <span>{text.inPerson}: {formatUnitPrice(menu, 1.8)}</span>
+                    <span>{text.online}: {formatUnitPrice(menu, language)}</span>
+                    <span>{text.inPerson}: {formatUnitPrice(menu, language, 1.8)}</span>
                   </p>
                   {menu.display.note ? <small>{menu.display.note}</small> : null}
                 </button>
@@ -1443,7 +1443,7 @@ function PurchaseDialog({
   const pricingBreakdown = getPaymentPricingBreakdown(basePurchaseAmount, paymentMethod, selectedMenu.currency, selectedMenu.pricingReferenceRate);
   const totalPurchaseAmount = pricingBreakdown.finalCustomerPrice;
   const totalAmountLabel = formatPaymentMoney(totalPurchaseAmount, selectedMenu.currency);
-  const totalPriceSummary = `${totalAmountLabel} / ${bookingForm.durationMinutes}分 x ${bookingForm.lessonCount}回`;
+  const totalPriceSummary = selectedMenu.priceOnRequest ? priceSummary : `${totalAmountLabel} / ${bookingForm.durationMinutes}分 x ${bookingForm.lessonCount}回`;
   const paymentMethodLabel = {
     ja: { PayPay: "PayPay", BankTransfer: "口座振込" },
     en: { PayPay: "PayPay", BankTransfer: "Bank transfer" },
@@ -1478,7 +1478,7 @@ function PurchaseDialog({
       `実施方法: ${bookingForm.deliveryMode === "online" ? text.online : text.inPerson}`,
       `時間: ${bookingForm.durationMinutes}${text.minutes}`,
       `購入回数: ${bookingForm.lessonCount}${text.lessons}`,
-      `販売価格: ${totalPriceSummary}`,
+      selectedMenu.priceOnRequest ? `料金の目安（相談後に確定）: ${totalPriceSummary}` : `販売価格: ${totalPriceSummary}`,
       selectedMenu.currency === "USD" ? `支払い通貨: ${paymentCurrency === "JPY" ? "日本円（円建て希望、請求額は決済案内時に確定）" : "米ドル"}` : "",
       paymentMethod === "BankTransfer" ? "振込手数料: 利用者負担" : "",
       `支払い方法: ${paymentMethodLabel}`,
@@ -1512,7 +1512,7 @@ function PurchaseDialog({
         `Payment Method / 支払い方法: ${paymentMethodLabel}`,
         `Variable Processing Rate / 変動決済率: ${(pricingBreakdown.variableProcessingRate * 100).toFixed(4)}%`,
         `Pricing Reference Rate / 価格設計基準率: ${(pricingBreakdown.pricingReferenceRate * 100).toFixed(4)}%`,
-        `Final Customer Price / 最終販売価格: ${totalPriceSummary}`,
+        selectedMenu.priceOnRequest ? `料金の目安（要相談）: ${totalPriceSummary}` : `Final Customer Price / 最終販売価格: ${totalPriceSummary}`,
         selectedMenu.currency === "USD" ? `支払い通貨: ${paymentCurrency === "JPY" ? "日本円（円建て希望。案内送信日の三井住友銀行公表・米ドルTTSで換算）" : "米ドル"}` : "",
         paymentMethod === "BankTransfer" ? "振込手数料: 利用者負担" : "",
         `領収書発行希望: ${receiptRequested ? "あり" : "なし"}`,
@@ -1550,7 +1550,7 @@ function PurchaseDialog({
           <p><strong>{text.deliveryMode}</strong><span>{bookingForm.deliveryMode === "online" ? text.online : text.inPerson}</span></p>
           <p><strong>{text.duration}</strong><span>{bookingForm.durationMinutes}{text.minutes}</span></p>
           <p><strong>{text.count}</strong><span>{bookingForm.lessonCount}{text.lessons}</span></p>
-          <p><strong>{receiptCopy.totalAmount}</strong><span>{totalPriceSummary}</span></p>
+          <p><strong>{selectedMenu.priceOnRequest ? text.priceEstimate : receiptCopy.totalAmount}</strong><span>{totalPriceSummary}</span></p>
         </div>
         <div className="platform-form">
           <fieldset className="payment-methods">
@@ -1627,7 +1627,7 @@ function PurchaseDialog({
               </div>
               <div>
                 <dt>{receiptCopy.amount}</dt>
-                <dd>{totalAmountLabel}</dd>
+                <dd>{selectedMenu.priceOnRequest ? choose(language, "相談後に確定", "To be agreed", "洽談後確認") : totalAmountLabel}</dd>
               </div>
               {paymentMethod === "BankTransfer" ? (
               <div>
@@ -4676,7 +4676,7 @@ function getEligibleBookingMenus(kind: LessonKind, email: string, customer: Cust
     purchasedMenuIds.has(menu.id) ||
     purchasedPriceKeys.has(`${menu.currency}:${menu.unitPrice}`) ||
     // Keep same-price alternatives available for packages sold before the rate change.
-    (menu.previousUnitPrice !== undefined && purchasedPriceKeys.has(`${menu.currency}:${menu.previousUnitPrice}`))
+    menu.previousUnitPrices?.some(price => purchasedPriceKeys.has(`${menu.currency}:${price}`))
   ));
 }
 
@@ -4870,14 +4870,11 @@ function getMenuText(menu: LessonMenu, language: PlatformLanguage): MenuDisplayT
     note: menu.note
   };
 
-  if (["jp-intensive-interview", "jp-intensive-presentation", "jp-intensive-exhibition"].includes(menu.id)) {
-    const shortDeadlinePrice = formatPaymentMoney(menu.unitPrice, menu.currency);
-    const shortDeadlineNote = {
-      ja: `2週間以内の短期集中は ${shortDeadlinePrice} / 50min. を目安に個別相談`,
-      en: `For intensive preparation within 2 weeks, ${shortDeadlinePrice} / 50min. is used as a guide.`,
-      "zh-Hant": `2週內短期集中以 ${shortDeadlinePrice} / 50min. 為參考，個別討論。`
-    }[language];
-    return { ...display, note: shortDeadlineNote };
+  if (menu.priceOnRequest) {
+    return { ...display, note: choose(language,
+      "料金はご希望の内容と準備期間を伺って決定します。",
+      "We’ll agree on the fee based on your goals and deadline.",
+      "實際費用將依您的需求及準備時間洽談後確認。") };
   }
 
   return display;
@@ -5116,20 +5113,25 @@ function groupMenusByCategory<T extends { category: string }>(menus: T[]) {
   }, []);
 }
 
-function buildPriceSummary(menu: LessonMenu, deliveryMode: DeliveryMode, durationMinutes: number, lessonCount: number) {
+function formatLessonPrice(menu: LessonMenu, amount: number, language: PlatformLanguage) {
+  if (!menu.priceOnRequest) return formatPaymentMoney(amount, menu.currency);
+  return choose(language, `${amount}USDから相談`, `From USD ${amount}, subject to consultation`, `${amount} 美元起，詳情請洽詢`);
+}
+
+function buildPriceSummary(menu: LessonMenu, deliveryMode: DeliveryMode, durationMinutes: number, lessonCount: number, language: PlatformLanguage) {
   const multiplier = deliveryMode === "inPerson" ? 1.8 : 1;
   const baseTotal = calculateTotal(menu, durationMinutes, lessonCount, multiplier);
   const sellingPrice = getPaymentPricingBreakdown(baseTotal, "PayPay", menu.currency, menu.pricingReferenceRate).finalCustomerPrice;
-  return `${formatPaymentMoney(sellingPrice, menu.currency)} / ${durationMinutes}分 x ${lessonCount}回`;
+  return `${formatLessonPrice(menu, sellingPrice, language)} / ${durationMinutes}分 x ${lessonCount}回`;
 }
 
 function calculateTotal(menu: LessonMenu, durationMinutes: number, lessonCount: number, multiplier = 1) {
   return menu.unitPrice * (durationMinutes / menu.unitMinutes) * lessonCount * multiplier;
 }
 
-function formatUnitPrice(menu: LessonMenu, multiplier = 1) {
+function formatUnitPrice(menu: LessonMenu, language: PlatformLanguage, multiplier = 1) {
   const sellingPrice = getPaymentPricingBreakdown(menu.unitPrice * multiplier, "PayPay", menu.currency, menu.pricingReferenceRate).finalCustomerPrice;
-  return `${formatPaymentMoney(sellingPrice, menu.currency)} / ${menu.unitMinutes}min.`;
+  return `${formatLessonPrice(menu, sellingPrice, language)} / ${menu.unitMinutes}min.`;
 }
 
 function formatMoney(value: number, currency: "USD" | "JPY") {

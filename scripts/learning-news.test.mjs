@@ -54,6 +54,12 @@ test("only the tutor can publish news; edits persist, stale writes fail and a de
   }
   const original = (await call()).data.posts[0];
   assert.deepEqual(original.metrics.map(item => item.value), [16, 36, 12, 23]);
+  for (const [lang, industry] of [["ja", "半導体"], ["en", "semiconductors"], ["zh-Hant", "半導體"]]) {
+    const levels = original.metrics[0].description[lang].split("\n");
+    assert.deepEqual(levels.map(line => Number(line.match(/[:：]\s*(\d+)/)[1])), [3, 5, 3, 5]);
+    assert.ok(original.metrics[1].description[lang].includes(industry));
+    assert.ok(!original.body[lang].includes(industry));
+  }
   const { token } = (await call({ action: "admin-login", ...login })).data;
   const update = { action: "update-news", version: 0, post: { ...original, category: "Report" } };
   for (const action of ["create-news", "update-news", "delete-news"]) {

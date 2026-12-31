@@ -98,10 +98,14 @@ export function LearningNewsAdmin({ send }: Props) {
               <label>数値<input type="number" required min={0} max={99999999} value={Number.isNaN(metric.value) ? "" : metric.value} onChange={e=>update({value:e.target.valueAsNumber})}/></label>
               <label>期間・補足<input maxLength={60} value={metric.period[language]} onChange={e=>update({period:{...metric.period,[language]:e.target.value}})}/></label>
               <button className="button secondary" type="button" title="実績を削除" aria-label={`実績${index+1}を削除`} onClick={()=>setDraft({...draft,metrics:draft.metrics.filter((_,i)=>i!==index)})}><X size={16}/></button>
+              <label className="news-description">内訳・説明（任意）
+                <textarea rows={3} maxLength={500} value={metric.description?.[language] ?? ""}
+                  onChange={e => update({ description: { ...(metric.description ?? blank()), [language]: e.target.value } })}/>
+              </label>
             </div>;
           })}
           {draft.metrics.length < 4 && <button type="button" className="button secondary" onClick={()=>setDraft({...draft,metrics:[...draft.metrics,{label:blank(),period:blank(),value:0}]})}><Plus size={16}/>実績を追加</button>}
-          <label>詳細本文{language !== "ja" && "（空欄は日本語）"}<textarea rows={8} maxLength={6000} value={draft.body[language]} onChange={e=>setDraft({...draft,body:{...draft.body,[language]:e.target.value}})}/></label>
+          <label>本文{language !== "ja" && "（空欄は日本語）"}<textarea rows={8} maxLength={6000} value={draft.body[language]} onChange={e=>setDraft({...draft,body:{...draft.body,[language]:e.target.value}})}/></label>
         </fieldset>
         {preview && <div className="learning-reports"><NewsArticle post={draft} language={language}/></div>}
         {message && <p role="alert">{message}</p>}

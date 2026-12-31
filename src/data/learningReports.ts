@@ -83,21 +83,16 @@ export function initialLearningNews(): NewsFeed {
       title: localized(() => year + " " + copy.en.title),
       metrics: [
         { label: localized(lang => copy[lang].exam), value: levels.reduce((n, [, v]) => n + v, 0),
+          description: localized(lang => levels.map(([level, n]) => lang === "en"
+            ? level.replace("・", " & ") + ": " + n
+            : level + "：" + n + (lang === "ja" ? "名" : " 人")).join("\n")),
           period: { ja: year + "年7月", en: "July " + year, "zh-Hant": year + " 年 7 月" } },
-        ...(["interviews", "workingHoliday", "relocation"] as const).map(key =>
+        { label: localized(lang => copy[lang].interviews), value: report.interviews,
+          description: localized(lang => copy[lang].industries), period: cumulative },
+        ...(["workingHoliday", "relocation"] as const).map(key =>
           ({ label: localized(lang => copy[lang][key]), value: report[key], period: cumulative }))
       ],
-      body: localized(lang => {
-        const breakdown = levels.map(([level, n]) => lang === "en"
-          ? level.replace("・", " & ") + ": " + n
-          : level + "：" + n + (lang === "ja" ? "名" : " 人")).join("　");
-        return [
-          lang === "en" ? "" : year + "年 " + copy[lang].title,
-          { ja: "日本語能力試験（JLPT）合格者の内訳", en: "JLPT passes by level", "zh-Hant": "日語能力試驗（JLPT）各級合格人數" }[lang] + "\n" + breakdown,
-          { ja: "就職・転職面接の合格実績", en: "Successful job interviews", "zh-Hant": "求職與轉職面試成果" }[lang] + "\n" + copy[lang].industries,
-          ...copy[lang].closing
-        ].filter(Boolean).join("\n\n");
-      })
+      body: localized(lang => copy[lang].closing.join("\n\n"))
     };
   }) };
 }

@@ -1,7 +1,7 @@
 export const newsLanguages = ["ja", "en", "zh-Hant"] as const;
 export type NewsLanguage = typeof newsLanguages[number];
 export type NewsText = Record<NewsLanguage, string>;
-export type NewsMetric = { value: number; label: NewsText; period: NewsText };
+export type NewsMetric = { value: number; label: NewsText; period: NewsText; description?: NewsText };
 export type NewsPost = {
   id: string;
   date: string;
@@ -26,6 +26,7 @@ export function validPost(value: unknown): value is NewsPost {
     validText(post.title, 150) && validText(post.body, 6000) &&
     Array.isArray(post.metrics) && post.metrics.length <= 4 &&
     post.metrics.every(m => m && Number.isInteger(m.value) && m.value >= 0 && m.value <= 99999999 &&
-      validText(m.label, 100) && validText(m.period, 60, false)) &&
+      validText(m.label, 100) && validText(m.period, 60, false) &&
+      (m.description === undefined || validText(m.description, 500, false))) &&
     JSON.stringify(post).length <= 30000;
 }

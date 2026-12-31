@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { choose } from "../lib/siteLanguage";
 import { validPost, type NewsFeed, type NewsPost, type NewsLanguage, type NewsText } from "../../shared/learningNews";
 import "./LearningReports.css";
@@ -34,22 +33,16 @@ export function NewsArticle({ post, language }: { post: NewsPost; language: News
       </p>
       <h3>{local(post.title)}</h3>
       {post.metrics.length > 0 && <dl className="report-metrics">
-        {post.metrics.map(({ label, value, period }, index) => (
+        {post.metrics.map(({ label, value, description, period }, index) => (
           <div key={index}>
             <dt>{local(label)}</dt>
             <dd className="report-number">{Number.isFinite(value) ? value.toLocaleString("en-US") : ""}</dd>
+            {description && local(description) && <dd className="report-description">{local(description)}</dd>}
             {local(period) && <dd>{local(period)}</dd>}
           </div>
         ))}
       </dl>}
-      <details>
-        <summary>
-          <span className="report-show">{choose(language, "詳細を見る", "View details", "查看詳情")}</span>
-          <span className="report-hide">{choose(language, "詳細を閉じる", "Hide details", "收合詳情")}</span>
-          <ChevronDown size={20} aria-hidden="true" />
-        </summary>
-        <div className="report-body"><p>{local(post.body)}</p></div>
-      </details>
+      <div className="report-body"><p>{local(post.body)}</p></div>
     </article>
   );
 }
